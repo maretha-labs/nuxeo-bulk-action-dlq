@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.classifiers">
+
+  <require>io.maretha.bulkdlq.service</require>
+
+  <!--
+    Default built-in classifiers live in FailureClassifierService; downstream projects can override
+    or add action-specific rules using lower priority numbers (e.g. priority="10").
+  -->
+  <extension target="io.maretha.bulkdlq.service" point="failureClassifiers">
+    <classifier id="csvExport-transient-expired" priority="50" action="csvExport"
+                messagePattern="transient|blob.*not found">
+      <category>EXTERNAL_SERVICE</category>
+      <severity>MEDIUM</severity>
+      <nextSteps>1. The CSV export transient store entry or blob storage failed during export.
+2. Verify transient store capacity and S3/binary storage health.
+3. Click Re-run to regenerate the CSV export cleanly.</nextSteps>
+    </classifier>
+  </extension>
+
+</component>

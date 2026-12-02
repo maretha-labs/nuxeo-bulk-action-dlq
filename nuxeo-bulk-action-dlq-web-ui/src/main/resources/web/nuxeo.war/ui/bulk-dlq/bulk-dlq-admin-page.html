@@ -1,0 +1,100 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-admin-page">
+  <template>
+    <style include="nuxeo-styles">
+      :host {
+        display: block;
+      }
+      .shell {
+        padding: 16px 24px;
+      }
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .guide-banner {
+        background: var(--nuxeo-box, #fff);
+        border: 1px solid var(--nuxeo-border, #e0e0e0);
+        border-radius: 4px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: 13px;
+      }
+      .guide-banner summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      paper-tabs {
+        border-bottom: 1px solid var(--nuxeo-border, #e0e0e0);
+        margin-bottom: 16px;
+      }
+    </style>
+
+    <nuxeo-page>
+      <div slot="header">
+        <span>[[i18n('bulkdlq.admin.heading')]]</span>
+      </div>
+
+      <div class="shell">
+        <paper-tabs selected="{{selectedTab}}">
+          <paper-tab>[[i18n('bulkdlq.tab.failedJobs')]]</paper-tab>
+          <paper-tab>[[i18n('bulkdlq.tab.configuration')]]</paper-tab>
+        </paper-tabs>
+
+        <iron-pages selected="[[selectedTab]]">
+          <div>
+            <bulk-dlq-kpi-strip id="kpiStrip"></bulk-dlq-kpi-strip>
+
+            <details class="guide-banner">
+              <summary>[[i18n('bulkdlq.guide.title')]]</summary>
+              <ul style="margin:8px 0 0 18px;line-height:1.6;">
+                <li><strong>COMPLETED_WITH_ERRORS</strong>: Bulk action finished with one or more batch/query errors. Review <em>Next Steps</em> and the diagnostic log in <code>file:content</code>, then click <strong>Re-run</strong> (Exact or with Overrides).</li>
+                <li><strong>ABORTED</strong>: Job stopped mid-run. The original command was mirrored automatically; verify idempotency before re-running.</li>
+                <li><strong>STALLED</strong>: Worker thread halted (<code>continueOnFailure=false</code>) with no progress. Check stream lag and logs before re-running.</li>
+                <li><strong>Auto-Resolution &amp; Linked Retries</strong>: A clean re-run auto-resolves the DLQ document; a failed retry creates a linked child document so you can click back and forth between attempts.</li>
+              </ul>
+            </details>
+
+            <nuxeo-search-page
+              id="dlqSearch"
+              name="bulk-action-dlq-search"
+              heading="bulkdlq.tab.failedJobs"
+              provider="bulk_action_dlq_search"
+              schemas="dublincore,common,uid,file,files,bulk_action_dlq"
+              search-name="bulkactiondlq"
+              show-filters
+              opened
+              auto
+              stop-error-propagation
+              on-dlq-updated="_refreshAll"
+            ></nuxeo-search-page>
+          </div>
+
+          <div>
+            <bulk-dlq-config-panel id="configPanel" user="[[user]]"></bulk-dlq-config-panel>
+          </div>
+        </iron-pages>
+      </div>
+    </nuxeo-page>
+  </template>
+  <script>
+    Polymer({
+      is: 'bulk-dlq-admin-page',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        user: Object,
+        selectedTab: { type: Number, value: 0 },
+      },
+      _refreshAll() {
+        if (this.$.kpiStrip) {
+          this.$.kpiStrip.refresh();
+        }
+      },
+    });
+  </script>
+</dom-module>

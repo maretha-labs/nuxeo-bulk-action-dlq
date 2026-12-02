@@ -1,0 +1,655 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="nuxeo-bulkactiondlq-view-layout">
+  <template>
+    <style include="nuxeo-styles">
+      :host {
+        display: block;
+      }
+      .banner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin-bottom: 14px;
+        font-size: 13px;
+      }
+      .banner.parent-link {
+        background: #ede7f6;
+        border-left: 4px solid #5e35b1;
+        color: #311b92;
+      }
+      .banner.warning {
+        background: #fff3e0;
+        border-left: 4px solid #ef6c00;
+        color: #bf360c;
+      }
+      .banner.info {
+        background: #e3f2fd;
+        border-left: 4px solid #1565c0;
+        color: #0d47a1;
+      }
+      .card-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-right: 6px;
+      }
+      .sev-CRITICAL { background: #ffebee; color: #b71c1c; }
+      .sev-HIGH { background: #fff3e0; color: #e65100; }
+      .sev-MEDIUM { background: #fffde7; color: #f57f17; }
+      .sev-LOW { background: #e8f5e9; color: #2e7d32; }
+      .triage-RESOLVED { background: #e8f5e9; color: #1b5e20; }
+      .triage-RETRIED { background: #e3f2fd; color: #0d47a1; }
+      .triage-RETRY_FAILED { background: #ffebee; color: #c62828; }
+      .triage-NEW { background: #fff3e0; color: #e65100; }
+      .triage-INVESTIGATING { background: #ede7f6; color: #4527a0; }
+      .triage-IGNORED { background: #eceff1; color: #455a64; }
+      .state-pill { background: #eceff1; color: #263238; }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .kpi-box {
+        border: 1px solid var(--nuxeo-border, #e0e0e0);
+        border-radius: 4px;
+        padding: 10px 12px;
+        background: var(--nuxeo-page-background, #fafafa);
+      }
+      .kpi-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--nuxeo-text-light, #666);
+      }
+      .kpi-val {
+        font-size: 20px;
+        font-weight: 700;
+        margin-top: 3px;
+      }
+      .kpi-val.err { color: #c62828; }
+      .kpi-val.ok { color: #2e7d32; }
+      .timeline-bar {
+        display: flex;
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+        background: #eceff1;
+        margin: 8px 0 6px;
+      }
+      .seg-queue { background: #90a4ae; }
+      .seg-scroll { background: #42a5f5; }
+      .seg-proc { background: #66bb6a; }
+      .timeline-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        font-size: 12px;
+        color: var(--nuxeo-text-light, #555);
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        margin-right: 4px;
+      }
+      .next-steps {
+        white-space: pre-line;
+        background: #f8f9fb;
+        border: 1px solid var(--nuxeo-border, #e0e0e0);
+        border-radius: 4px;
+        padding: 12px 14px;
+        font-size: 13px;
+        line-height: 1.6;
+        margin-top: 8px;
+      }
+      .error-headline {
+        background: #ffebee;
+        border-left: 3px solid #c62828;
+        padding: 8px 12px;
+        border-radius: 3px;
+        font-family: monospace;
+        font-size: 12px;
+        color: #b71c1c;
+        margin: 8px 0;
+        word-break: break-word;
+      }
+      pre.code-pane {
+        background: #1e1e1e;
+        color: #f1f1f1;
+        padding: 14px;
+        border-radius: 4px;
+        max-height: 460px;
+        overflow: auto;
+        font-family: monospace;
+        font-size: 12px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 8px 0 0;
+      }
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 10px;
+        font-size: 13px;
+        margin: 10px 0;
+      }
+      .meta-item label {
+        display: block;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--nuxeo-text-light, #666);
+      }
+      .mono {
+        font-family: monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      table.history-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      table.history-table th,
+      table.history-table td {
+        border-bottom: 1px solid var(--nuxeo-border, #e0e0e0);
+        padding: 8px 10px;
+        text-align: left;
+      }
+      table.history-table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--nuxeo-text-light, #666);
+      }
+      .toolbar-inline {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      paper-tabs {
+        border-bottom: 1px solid var(--nuxeo-border, #e0e0e0);
+        margin-bottom: 10px;
+      }
+      .filter-input {
+        padding: 6px 10px;
+        border: 1px solid var(--nuxeo-border, #ccc);
+        border-radius: 3px;
+        font-size: 12px;
+        min-width: 240px;
+      }
+      a.dlq-link {
+        color: var(--nuxeo-link-color, #1565c0);
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.dlq-link:hover {
+        text-decoration: underline;
+      }
+    </style>
+
+    <nuxeo-operation id="refreshStatusOp" op="BulkDLQ.RefreshStatus"></nuxeo-operation>
+
+    <!-- Linked Parent DLQ Banner (bidirectional retry navigation) -->
+    <template is="dom-if" if="[[document.properties.dlq:parentDlqId]]">
+      <div class="banner parent-link">
+        <div>
+          <strong>[[i18n('bulkdlq.lineage.attemptPrefix')]] #[[document.properties.dlq:attemptNumber]]</strong>
+          — [[i18n('bulkdlq.lineage.childNotice')]]
+        </div>
+        <a class="dlq-link" href$="[[urlFor('document', document.properties.dlq:parentDlqId)]]">
+          ← [[i18n('bulkdlq.lineage.openParent')]]
+        </a>
+      </div>
+    </template>
+
+    <!-- Non-replayable warning -->
+    <template is="dom-if" if="[[!document.properties.dlq:replayable]]">
+      <div class="banner warning">
+        <div>
+          <strong>[[i18n('bulkdlq.rerun.notReplayable')]]:</strong>
+          [[document.properties.dlq:nonReplayableReason]]
+        </div>
+      </div>
+    </template>
+
+    <!-- Live Retry Status Banner -->
+    <template is="dom-if" if="[[liveStatus]]">
+      <div class="banner info">
+        <div>
+          <strong>[[i18n('bulkdlq.retry.liveStatus')]]:</strong>
+          <code>[[liveStatus.lastRetryCommandId]]</code> — <strong>[[liveStatus.state]]</strong>
+          <template is="dom-if" if="[[_hasLiveProgress(liveStatus)]]">
+            ([[liveStatus.processed]] / [[liveStatus.total]], errors: [[liveStatus.errorCount]])
+          </template>
+        </div>
+        <span>[[liveStatus.source]]</span>
+      </div>
+    </template>
+
+    <!-- Header Summary & Recommended Next Steps Card -->
+    <nuxeo-card heading="[[i18n('bulkdlq.section.diagnosis')]]">
+      <div class="card-header">
+        <div>
+          <span class$="pill triage-[[document.properties.dlq:triageStatus]]">[[document.properties.dlq:triageStatus]]</span>
+          <span class$="pill sev-[[document.properties.dlq:severity]]">[[document.properties.dlq:severity]]</span>
+          <span class="pill state-pill">[[document.properties.dlq:state]]</span>
+          <nuxeo-tag>[[document.properties.dlq:failureCategory]]</nuxeo-tag>
+          <template is="dom-if" if="[[_isDuplicate(document.properties.dlq:occurrenceCount)]]">
+            <span class="pill state-pill">×[[document.properties.dlq:occurrenceCount]] [[i18n('bulkdlq.field.occurrences')]]</span>
+          </template>
+        </div>
+        <div class="toolbar-inline">
+          <template is="dom-if" if="[[document.properties.file:content.data]]">
+            <a href="[[document.properties.file:content.data]]" target="_blank" style="text-decoration:none;">
+              <paper-button class="secondary">[[i18n('bulkdlq.action.downloadBlob')]]</paper-button>
+            </a>
+          </template>
+          <template is="dom-if" if="[[_firstAttachmentUrl(document)]]">
+            <a href="[[_firstAttachmentUrl(document)]]" target="_blank" style="text-decoration:none;">
+              <paper-button class="secondary">[[i18n('bulkdlq.action.downloadJson')]]</paper-button>
+            </a>
+          </template>
+        </div>
+      </div>
+
+      <div class="meta-grid">
+        <div class="meta-item">
+          <label>[[i18n('bulkdlq.field.action')]]</label>
+          <strong>[[document.properties.dlq:action]]</strong>
+        </div>
+        <div class="meta-item">
+          <label>[[i18n('bulkdlq.field.commandId')]]</label>
+          <span class="mono">[[document.properties.dlq:commandId]]</span>
+        </div>
+        <div class="meta-item">
+          <label>[[i18n('bulkdlq.field.username')]]</label>
+          <span>[[document.properties.dlq:username]]</span>
+        </div>
+        <div class="meta-item">
+          <label>[[i18n('bulkdlq.field.assignedTo')]]</label>
+          <span>[[_orDash(document.properties.dlq:assignedTo)]]</span>
+        </div>
+      </div>
+
+      <template is="dom-if" if="[[document.properties.dlq:errorMessage]]">
+        <div class="error-headline">
+          <template is="dom-if" if="[[document.properties.dlq:errorCode]]">
+            [HTTP [[document.properties.dlq:errorCode]]]
+          </template>
+          [[document.properties.dlq:errorMessage]]
+        </div>
+      </template>
+
+      <div style="margin-top:10px;">
+        <strong>[[i18n('bulkdlq.field.recommendedNextSteps')]]</strong>
+        <div class="next-steps">[[_orDash(document.properties.dlq:recommendedNextSteps)]]</div>
+      </div>
+
+      <template is="dom-if" if="[[document.properties.dlq:resolutionNotes]]">
+        <div style="margin-top:10px;">
+          <strong>[[i18n('bulkdlq.field.resolutionNotes')]]</strong>
+          <div class="next-steps">[[document.properties.dlq:resolutionNotes]]</div>
+        </div>
+      </template>
+    </nuxeo-card>
+
+    <!-- Metrics & Execution Timeline Card -->
+    <nuxeo-card heading="[[i18n('bulkdlq.section.metrics')]]">
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.total')]]</div>
+          <div class="kpi-val">[[_num(document.properties.dlq:total)]]</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.processed')]]</div>
+          <div class="kpi-val">[[_num(document.properties.dlq:processed)]]</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.succeededCount')]]</div>
+          <div class="kpi-val ok">[[_num(document.properties.dlq:succeededCount)]]</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.errorCount')]]</div>
+          <div class="kpi-val err">[[_num(document.properties.dlq:errorCount)]] ([[_num(document.properties.dlq:errorRatePercent)]]%)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.skipCount')]]</div>
+          <div class="kpi-val">[[_num(document.properties.dlq:skipCount)]]</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.throughput')]]</div>
+          <div class="kpi-val">[[_num(document.properties.dlq:throughputDocsPerSec)]] /s</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.totalDuration')]]</div>
+          <div class="kpi-val">[[_fmtMs(document.properties.dlq:totalDurationMillis)]]</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">[[i18n('bulkdlq.field.workerCpuTime')]]</div>
+          <div class="kpi-val">[[_fmtMs(document.properties.dlq:processingDurationMillis)]]</div>
+        </div>
+      </div>
+
+      <div>
+        <strong style="font-size:12px;">[[i18n('bulkdlq.section.timeline')]]</strong>
+        <div class="timeline-bar">
+          <div class="seg-queue" style$="[[_segmentStyle(document, 'queue')]]" title="Queue Wait"></div>
+          <div class="seg-scroll" style$="[[_segmentStyle(document, 'scroll')]]" title="Scroll"></div>
+          <div class="seg-proc" style$="[[_segmentStyle(document, 'proc')]]" title="Processing"></div>
+        </div>
+        <div class="timeline-legend">
+          <span><span class="dot seg-queue"></span>[[i18n('bulkdlq.field.queueWait')]]: [[_fmtMs(document.properties.dlq:queueWaitMillis)]]</span>
+          <span><span class="dot seg-scroll"></span>[[i18n('bulkdlq.field.scrollDuration')]]: [[_fmtMs(document.properties.dlq:scrollDurationMillis)]]</span>
+          <span><span class="dot seg-proc"></span>[[i18n('bulkdlq.field.wallClockProcessing')]]: [[_fmtMs(document.properties.dlq:wallClockProcessingMillis)]]</span>
+        </div>
+      </div>
+    </nuxeo-card>
+
+    <!-- 5-Tab Diagnostic Inspector -->
+    <nuxeo-card heading="[[i18n('bulkdlq.section.diagnostics')]]">
+      <paper-tabs selected="{{selectedDiagTab}}">
+        <paper-tab>[[i18n('bulkdlq.diag.metricsSummary')]]</paper-tab>
+        <paper-tab>[[i18n('bulkdlq.diag.errorDeltas')]] ([[_num(document.properties.dlq:capturedErrorDeltaCount)]])</paper-tab>
+        <paper-tab>[[i18n('bulkdlq.diag.fullLogBlob')]]</paper-tab>
+        <paper-tab>[[i18n('bulkdlq.diag.commandParams')]]</paper-tab>
+        <paper-tab>[[i18n('bulkdlq.diag.streamHealth')]]</paper-tab>
+      </paper-tabs>
+
+      <iron-pages selected="[[selectedDiagTab]]">
+        <div>
+          <div class="toolbar-inline">
+            <paper-button class="secondary" on-tap="_copyMetrics">[[i18n('bulkdlq.action.copy')]]</paper-button>
+          </div>
+          <pre class="code-pane">[[_orPlaceholder(document.properties.dlq:metricsSummaryText, 'No inline metrics summary stored.')]]</pre>
+        </div>
+
+        <div>
+          <pre class="code-pane">[[_orPlaceholder(document.properties.dlq:errorDetailsText, 'No error deltas captured.')]]</pre>
+        </div>
+
+        <div>
+          <div class="toolbar-inline">
+            <input
+              class="filter-input"
+              type="search"
+              value="{{logFilter::input}}"
+              placeholder="[[i18n('bulkdlq.logs.filterPlaceholder')]]"
+            />
+            <template is="dom-if" if="[[document.properties.file:content.data]]">
+              <paper-button class="secondary" on-tap="_loadBlobContent" disabled="[[loadingBlob]]">
+                [[i18n('bulkdlq.logs.reloadBlob')]]
+              </paper-button>
+              <a href="[[document.properties.file:content.data]]" target="_blank" style="text-decoration:none;">
+                <paper-button class="secondary">[[i18n('bulkdlq.action.downloadBlob')]]</paper-button>
+              </a>
+            </template>
+          </div>
+          <pre class="code-pane">[[_filteredLogText(blobContent, document.properties.dlq:logExcerptText, logFilter, loadingBlob)]]</pre>
+        </div>
+
+        <div>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.repository')]]</label>
+              <span class="mono">[[_orDash(document.properties.dlq:repository)]]</span>
+            </div>
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.scroller')]]</label>
+              <span class="mono">[[_orDash(document.properties.dlq:scroller)]] ([[_orDash(document.properties.dlq:scrollerType)]])</span>
+            </div>
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.bucketSize')]] / [[i18n('bulkdlq.field.batchSize')]]</label>
+              <span class="mono">[[_num(document.properties.dlq:bucketSize)]] / [[_num(document.properties.dlq:batchSize)]]</span>
+            </div>
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.batchTimeout')]] / [[i18n('bulkdlq.field.queryLimit')]]</label>
+              <span class="mono">[[_num(document.properties.dlq:batchTransactionTimeout)]]s / [[_orDash(document.properties.dlq:queryLimit)]]</span>
+            </div>
+          </div>
+          <strong>[[i18n('bulkdlq.field.query')]]</strong>
+          <pre class="code-pane">[[_orPlaceholder(document.properties.dlq:query, '(no query)')]]</pre>
+          <div style="margin-top:10px;">
+            <strong>[[i18n('bulkdlq.field.paramsJson')]]</strong>
+            <pre class="code-pane">[[_prettyJson(document.properties.dlq:paramsJson)]]</pre>
+          </div>
+          <template is="dom-if" if="[[document.properties.dlq:resultJson]]">
+            <div style="margin-top:10px;">
+              <strong>[[i18n('bulkdlq.field.resultJson')]]</strong>
+              <pre class="code-pane">[[_prettyJson(document.properties.dlq:resultJson)]]</pre>
+            </div>
+          </template>
+        </div>
+
+        <div>
+          <div class="meta-grid">
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.nodeId')]]</label>
+              <span class="mono">[[_orDash(document.properties.dlq:nodeId)]]</span>
+            </div>
+            <div class="meta-item">
+              <label>[[i18n('bulkdlq.field.errorSignature')]]</label>
+              <span class="mono">[[_orDash(document.properties.dlq:errorSignature)]]</span>
+            </div>
+          </div>
+          <pre class="code-pane">[[_prettyJson(document.properties.dlq:streamHealthSnapshotJson)]]</pre>
+        </div>
+      </iron-pages>
+    </nuxeo-card>
+
+    <!-- Retry History & Linked Child DLQ Card -->
+    <nuxeo-card heading="[[i18n('bulkdlq.section.retryHistory')]] ([[_num(document.properties.dlq:retryCount)]])">
+      <div class="toolbar-inline" style="margin-bottom:10px;">
+        <template is="dom-if" if="[[document.properties.dlq:lastRetryCommandId]]">
+          <paper-button class="secondary" on-tap="_refreshRetryStatus" disabled="[[refreshingStatus]]">
+            [[i18n('bulkdlq.retry.refreshStatus')]]
+          </paper-button>
+          <span class="mono">
+            [[i18n('bulkdlq.retry.lastCommand')]]: [[document.properties.dlq:lastRetryCommandId]]
+            ([[_orDash(document.properties.dlq:lastRetryState)]])
+          </span>
+        </template>
+      </div>
+
+      <template is="dom-if" if="[[!_hasRetryHistory(document.properties.dlq:retryHistory)]]">
+        <div style="color:var(--nuxeo-text-light,#666);font-size:13px;">
+          [[i18n('bulkdlq.retry.noAttempts')]]
+        </div>
+      </template>
+
+      <template is="dom-if" if="[[_hasRetryHistory(document.properties.dlq:retryHistory)]]">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>[[i18n('bulkdlq.field.commandId')]]</th>
+              <th>[[i18n('bulkdlq.retry.mode')]]</th>
+              <th>[[i18n('bulkdlq.retry.triggeredBy')]]</th>
+              <th>[[i18n('bulkdlq.retry.triggeredAt')]]</th>
+              <th>[[i18n('bulkdlq.retry.outcome')]]</th>
+              <th>[[i18n('bulkdlq.field.errorCount')]]</th>
+              <th>[[i18n('bulkdlq.retry.linkedChild')]]</th>
+              <th>[[i18n('bulkdlq.rerun.comment')]]</th>
+            </tr>
+          </thead>
+          <tbody>
+            <template is="dom-repeat" items="[[document.properties.dlq:retryHistory]]">
+              <tr>
+                <td class="mono">[[item.commandId]]</td>
+                <td>[[item.mode]]</td>
+                <td>[[item.triggeredBy]]</td>
+                <td><nuxeo-date datetime="[[item.triggeredAt]]"></nuxeo-date></td>
+                <td><span class="pill state-pill">[[item.outcome]]</span></td>
+                <td>[[_num(item.errorCount)]]</td>
+                <td>
+                  <template is="dom-if" if="[[item.childDlqId]]">
+                    <a class="dlq-link" href$="[[urlFor('document', item.childDlqId)]]">
+                      [[i18n('bulkdlq.lineage.openChild')]] →
+                    </a>
+                  </template>
+                  <template is="dom-if" if="[[!item.childDlqId]]">—</template>
+                </td>
+                <td>[[_orDash(item.comment)]]</td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </template>
+    </nuxeo-card>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'nuxeo-bulkactiondlq-view-layout',
+      behaviors: [Nuxeo.LayoutBehavior, Nuxeo.I18nBehavior],
+      properties: {
+        document: {
+          type: Object,
+          observer: '_documentChanged',
+        },
+        selectedDiagTab: {
+          type: Number,
+          value: 0,
+          observer: '_diagTabChanged',
+        },
+        blobContent: { type: String, value: '' },
+        blobLoadedForUid: { type: String, value: '' },
+        loadingBlob: { type: Boolean, value: false },
+        logFilter: { type: String, value: '' },
+        liveStatus: { type: Object, value: null },
+        refreshingStatus: { type: Boolean, value: false },
+      },
+      _documentChanged() {
+        this.blobContent = '';
+        this.blobLoadedForUid = '';
+        this.liveStatus = null;
+        if (this.selectedDiagTab === 2) {
+          this._loadBlobContent();
+        }
+      },
+      _diagTabChanged(tab) {
+        if (tab === 2 && this.document && this.blobLoadedForUid !== this.document.uid) {
+          this._loadBlobContent();
+        }
+      },
+      _loadBlobContent() {
+        const blob = this.document && this.document.properties && this.document.properties['file:content'];
+        if (!blob || !blob.data) {
+          return;
+        }
+        this.loadingBlob = true;
+        fetch(blob.data, { credentials: 'same-origin' })
+          .then((resp) => (resp.ok ? resp.text() : Promise.reject(new Error(`HTTP ${resp.status}`))))
+          .then((text) => {
+            this.blobContent = text;
+            this.blobLoadedForUid = this.document.uid;
+            this.loadingBlob = false;
+          })
+          .catch((err) => {
+            this.blobContent = `Unable to load blob inline: ${err.message || err}`;
+            this.loadingBlob = false;
+          });
+      },
+      _refreshRetryStatus() {
+        if (!this.document) return;
+        this.refreshingStatus = true;
+        this.$.refreshStatusOp.input = this.document.uid;
+        this.$.refreshStatusOp.execute().then((res) => {
+          this.liveStatus = res;
+          this.refreshingStatus = false;
+          this.fire('document-updated');
+        }).catch((err) => {
+          this.refreshingStatus = false;
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+      _copyMetrics() {
+        const text = (this.document && this.document.properties && this.document.properties['dlq:metricsSummaryText']) || '';
+        if (navigator.clipboard && text) {
+          navigator.clipboard.writeText(text).then(() => {
+            this.fire('notify', { message: this.i18n('bulkdlq.action.copied') });
+          }).catch(() => {});
+        }
+      },
+      _filteredLogText(blobContent, excerpt, filter, loading) {
+        if (loading) {
+          return 'Loading diagnostic blob...';
+        }
+        const source = blobContent || excerpt || 'No diagnostic log blob or excerpt available.';
+        if (!filter || !filter.trim()) {
+          return source;
+        }
+        const needle = filter.trim().toLowerCase();
+        const matched = source.split('\n').filter((line) => line.toLowerCase().includes(needle));
+        return matched.length ? matched.join('\n') : '(No matching lines)';
+      },
+      _segmentStyle(doc, kind) {
+        const p = (doc && doc.properties) || {};
+        const q = Number(p['dlq:queueWaitMillis'] || 0);
+        const s = Number(p['dlq:scrollDurationMillis'] || 0);
+        const pr = Number(p['dlq:wallClockProcessingMillis'] || 0);
+        const sum = q + s + pr;
+        if (sum <= 0) return 'width:0%';
+        const val = kind === 'queue' ? q : (kind === 'scroll' ? s : pr);
+        return `width:${Math.max(0, Math.round((val / sum) * 1000) / 10)}%`;
+      },
+      _firstAttachmentUrl(doc) {
+        const files = doc && doc.properties && doc.properties['files:files'];
+        if (Array.isArray(files) && files.length && files[0] && files[0].file && files[0].file.data) {
+          return files[0].file.data;
+        }
+        return '';
+      },
+      _prettyJson(raw) {
+        if (!raw) return '(empty)';
+        try {
+          return JSON.stringify(JSON.parse(raw), null, 2);
+        } catch (e) {
+          return raw;
+        }
+      },
+      _fmtMs(ms) {
+        const n = Number(ms || 0);
+        if (n < 1000) return `${n} ms`;
+        if (n < 60000) return `${(n / 1000).toFixed(2)} s`;
+        const m = Math.floor(n / 60000);
+        const rem = ((n % 60000) / 1000).toFixed(1);
+        return `${m}m ${rem}s`;
+      },
+      _num(v) {
+        return v == null ? 0 : v;
+      },
+      _orDash(v) {
+        return v === null || v === undefined || v === '' ? '—' : v;
+      },
+      _orPlaceholder(v, placeholder) {
+        return v || placeholder;
+      },
+      _isDuplicate(count) {
+        return Number(count || 1) > 1;
+      },
+      _hasRetryHistory(list) {
+        return Array.isArray(list) && list.length > 0;
+      },
+      _hasLiveProgress(status) {
+        return status && status.total !== undefined;
+      },
+    });
+  </script>
+</dom-module>

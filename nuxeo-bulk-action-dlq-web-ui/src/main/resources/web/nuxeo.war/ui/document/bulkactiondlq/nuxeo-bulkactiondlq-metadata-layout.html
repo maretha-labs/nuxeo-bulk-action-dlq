@@ -1,0 +1,140 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="nuxeo-bulkactiondlq-metadata-layout">
+  <template>
+    <style include="nuxeo-styles">
+      .section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--nuxeo-text-light, #666);
+        margin: 16px 0 8px;
+        border-bottom: 1px solid var(--nuxeo-border, #e0e0e0);
+        padding-bottom: 4px;
+      }
+      .meta-row {
+        margin-bottom: 10px;
+      }
+      .meta-row label {
+        display: block;
+        font-size: 11px;
+        color: var(--nuxeo-text-light, #666);
+      }
+      .mono {
+        font-family: monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      a.dlq-link {
+        color: var(--nuxeo-link-color, #1565c0);
+        font-weight: 600;
+        text-decoration: none;
+      }
+    </style>
+
+    <div role="widget" class="meta-row">
+      <label>[[i18n('label.dublincore.title')]]</label>
+      <div>[[document.properties.dc:title]]</div>
+    </div>
+
+    <div class="section-title">[[i18n('bulkdlq.section.triage')]]</div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.triageStatus')]]</label>
+      <div>[[document.properties.dlq:triageStatus]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.severity')]]</label>
+      <div>[[document.properties.dlq:severity]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.failureCategory')]]</label>
+      <div>[[document.properties.dlq:failureCategory]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.assignedTo')]]</label>
+      <div>[[_orDash(document.properties.dlq:assignedTo)]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.resolvedBy')]]</label>
+      <div>[[_orDash(document.properties.dlq:resolvedBy)]]</div>
+    </div>
+    <template is="dom-if" if="[[document.properties.dlq:resolvedAt]]">
+      <div role="widget" class="meta-row">
+        <label>[[i18n('bulkdlq.field.resolvedAt')]]</label>
+        <nuxeo-date datetime="[[document.properties.dlq:resolvedAt]]"></nuxeo-date>
+      </div>
+    </template>
+
+    <div class="section-title">[[i18n('bulkdlq.section.command')]]</div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.action')]]</label>
+      <div>[[document.properties.dlq:action]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.commandId')]]</label>
+      <div class="mono">[[document.properties.dlq:commandId]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.state')]]</label>
+      <div>[[document.properties.dlq:state]] (raw: [[document.properties.dlq:rawState]])</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.username')]]</label>
+      <div>[[document.properties.dlq:username]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.repository')]]</label>
+      <div>[[document.properties.dlq:repository]]</div>
+    </div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.completedTime')]]</label>
+      <nuxeo-date datetime="[[document.properties.dlq:completedTime]]"></nuxeo-date>
+    </div>
+
+    <div class="section-title">[[i18n('bulkdlq.section.lineage')]]</div>
+    <div role="widget" class="meta-row">
+      <label>[[i18n('bulkdlq.field.attemptNumber')]] / [[i18n('bulkdlq.field.retryCount')]]</label>
+      <div>#[[document.properties.dlq:attemptNumber]] / [[document.properties.dlq:retryCount]]</div>
+    </div>
+    <template is="dom-if" if="[[document.properties.dlq:parentDlqId]]">
+      <div role="widget" class="meta-row">
+        <label>[[i18n('bulkdlq.lineage.parent')]]</label>
+        <a class="dlq-link" href$="[[urlFor('document', document.properties.dlq:parentDlqId)]]">
+          ← [[i18n('bulkdlq.lineage.openParent')]]
+        </a>
+      </div>
+    </template>
+    <template is="dom-if" if="[[_latestChildId(document.properties.dlq:retryHistory)]]">
+      <div role="widget" class="meta-row">
+        <label>[[i18n('bulkdlq.lineage.latestChild')]]</label>
+        <a class="dlq-link" href$="[[urlFor('document', _latestChildId(document.properties.dlq:retryHistory))]]">
+          [[i18n('bulkdlq.lineage.openChild')]] →
+        </a>
+      </div>
+    </template>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'nuxeo-bulkactiondlq-metadata-layout',
+      behaviors: [Nuxeo.LayoutBehavior, Nuxeo.I18nBehavior],
+      properties: {
+        document: Object,
+      },
+      _orDash(v) {
+        return v === null || v === undefined || v === '' ? '—' : v;
+      },
+      _latestChildId(history) {
+        if (!Array.isArray(history)) return '';
+        for (let i = history.length - 1; i >= 0; i--) {
+          if (history[i] && history[i].childDlqId) {
+            return history[i].childDlqId;
+          }
+        }
+        return '';
+      },
+    });
+  </script>
+</dom-module>

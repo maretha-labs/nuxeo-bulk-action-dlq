@@ -1,0 +1,116 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.pageproviders">
+
+  <require>io.maretha.bulkdlq.types</require>
+
+  <extension target="org.nuxeo.ecm.platform.query.api.PageProviderService" point="providers">
+
+    <genericPageProvider name="bulk_action_dlq_search"
+                         class="org.nuxeo.elasticsearch.provider.ElasticSearchNxqlPageProvider">
+      <searchDocumentType>BulkActionDLQSearch</searchDocumentType>
+      <whereClause>
+        <fixedPart>
+          ecm:primaryType = 'BulkActionDLQ'
+          AND ecm:isVersion = 0
+          AND ecm:isProxy = 0
+          AND ecm:isTrashed = 0
+        </fixedPart>
+        <predicate parameter="ecm:fulltext" operator="FULLTEXT">
+          <field schema="bulk_action_dlq_search" name="ecm_fulltext" />
+        </predicate>
+        <predicate parameter="dlq:commandId" operator="ILIKE">
+          <field schema="bulk_action_dlq_search" name="dlq_commandId" />
+        </predicate>
+        <predicate parameter="dlq:username" operator="IN">
+          <field schema="bulk_action_dlq_search" name="dlq_username" />
+        </predicate>
+        <predicate parameter="dlq:assignedTo" operator="=">
+          <field schema="bulk_action_dlq_search" name="dlq_assignedTo" />
+        </predicate>
+        <predicate parameter="dlq:errorCount" operator="&gt;=">
+          <field schema="bulk_action_dlq_search" name="dlq_minErrorCount" />
+        </predicate>
+      </whereClause>
+
+      <aggregates>
+        <aggregate id="action_agg" type="terms" parameter="dlq:action">
+          <field schema="bulk_action_dlq_search" name="action_agg" />
+          <properties>
+            <property name="size">25</property>
+          </properties>
+        </aggregate>
+        <aggregate id="state_agg" type="terms" parameter="dlq:state">
+          <field schema="bulk_action_dlq_search" name="state_agg" />
+          <properties>
+            <property name="size">10</property>
+          </properties>
+        </aggregate>
+        <aggregate id="triage_status_agg" type="terms" parameter="dlq:triageStatus">
+          <field schema="bulk_action_dlq_search" name="triage_status_agg" />
+          <properties>
+            <property name="size">10</property>
+          </properties>
+        </aggregate>
+        <aggregate id="failure_category_agg" type="terms" parameter="dlq:failureCategory">
+          <field schema="bulk_action_dlq_search" name="failure_category_agg" />
+          <properties>
+            <property name="size">15</property>
+          </properties>
+        </aggregate>
+        <aggregate id="severity_agg" type="terms" parameter="dlq:severity">
+          <field schema="bulk_action_dlq_search" name="severity_agg" />
+          <properties>
+            <property name="size">10</property>
+          </properties>
+        </aggregate>
+        <aggregate id="error_code_agg" type="terms" parameter="dlq:errorCode">
+          <field schema="bulk_action_dlq_search" name="error_code_agg" />
+          <properties>
+            <property name="size">15</property>
+          </properties>
+        </aggregate>
+        <aggregate id="username_agg" type="terms" parameter="dlq:username">
+          <field schema="bulk_action_dlq_search" name="username_agg" />
+          <properties>
+            <property name="size">20</property>
+          </properties>
+        </aggregate>
+        <aggregate id="completed_time_agg" type="date_range" parameter="dlq:completedTime">
+          <field schema="bulk_action_dlq_search" name="completed_time_agg" />
+          <properties>
+            <property name="format">"dd-MM-yyyy"</property>
+          </properties>
+          <dateRanges>
+            <dateRange key="last24h" fromDate="now-24H" toDate="now" />
+            <dateRange key="last7d" fromDate="now-7d" toDate="now-24H" />
+            <dateRange key="last30d" fromDate="now-30d" toDate="now-7d" />
+            <dateRange key="older" toDate="now-30d" />
+          </dateRanges>
+        </aggregate>
+      </aggregates>
+
+      <quickFilters>
+        <quickFilter name="openOnly">
+          <clause>dlq:triageStatus IN ('NEW', 'INVESTIGATING', 'RETRY_FAILED')</clause>
+        </quickFilter>
+        <quickFilter name="criticalOnly">
+          <clause>dlq:severity = 'CRITICAL'</clause>
+        </quickFilter>
+        <quickFilter name="abortedOnly">
+          <clause>dlq:state = 'ABORTED'</clause>
+        </quickFilter>
+        <quickFilter name="stalledOnly">
+          <clause>dlq:state = 'STALLED'</clause>
+        </quickFilter>
+        <quickFilter name="replayableOnly">
+          <clause>dlq:replayable = 1</clause>
+        </quickFilter>
+      </quickFilters>
+
+      <sort column="dlq:completedTime" ascending="false" />
+      <pageSize>20</pageSize>
+    </genericPageProvider>
+
+  </extension>
+
+</component>

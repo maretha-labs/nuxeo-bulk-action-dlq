@@ -1,0 +1,256 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-rerun-dialog">
+  <template>
+    <style include="nuxeo-styles">
+      nuxeo-dialog {
+        width: 680px;
+        max-width: 92vw;
+      }
+      .warn-box {
+        background: #fff3e0;
+        border-left: 4px solid #ef6c00;
+        padding: 10px 12px;
+        margin: 10px 0;
+        font-size: 13px;
+      }
+      .danger-box {
+        background: #ffebee;
+        border-left: 4px solid #c62828;
+        padding: 10px 12px;
+        margin: 10px 0;
+        font-size: 13px;
+        color: #b71c1c;
+      }
+      .preview-box {
+        background: var(--nuxeo-page-background, #f6f7f9);
+        border: 1px solid var(--nuxeo-border, #ddd);
+        border-radius: 4px;
+        padding: 10px 12px;
+        margin: 10px 0;
+        font-size: 13px;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .field-row {
+        margin-top: 10px;
+      }
+      .mono {
+        font-family: monospace;
+        font-size: 12px;
+      }
+    </style>
+
+    <nuxeo-operation id="previewOp" op="BulkDLQ.Preview"></nuxeo-operation>
+    <nuxeo-operation id="rerunOp" op="BulkDLQ.Rerun"></nuxeo-operation>
+
+    <nuxeo-dialog id="dialog" with-backdrop>
+      <h2>[[i18n('bulkdlq.rerun.title')]]: [[document.properties.dlq:action]]</h2>
+      <paper-dialog-scrollable>
+        <template is="dom-if" if="[[!preview.replayable]]">
+          <div class="danger-box">
+            <strong>[[i18n('bulkdlq.rerun.notReplayable')]]</strong>
+            <div>[[preview.nonReplayableReason]]</div>
+          </div>
+        </template>
+
+        <template is="dom-if" if="[[preview.destructive]]">
+          <div class="danger-box">
+            <strong>[[i18n('bulkdlq.rerun.destructiveWarning')]]</strong>
+          </div>
+        </template>
+
+        <template is="dom-repeat" items="[[preview.warnings]]">
+          <div class="warn-box">[[item]]</div>
+        </template>
+
+        <div class="preview-box">
+          <div>
+            <strong>[[i18n('bulkdlq.rerun.estimatedMatches')]]:</strong>
+            <span>[[_formatCount(preview.estimatedDocumentCount)]]</span>
+            &nbsp;|&nbsp;
+            <strong>[[i18n('bulkdlq.rerun.runAs')]]:</strong>
+            <span class="mono">[[preview.effectiveUsername]]</span>
+          </div>
+          <template is="dom-if" if="[[preview.sampleDocuments.length]]">
+            <div style="margin-top:6px;">
+              <strong>[[i18n('bulkdlq.rerun.sampleDocs')]]:</strong>
+              <ul style="margin:4px 0 0 18px;padding:0;">
+                <template is="dom-repeat" items="[[preview.sampleDocuments]]">
+                  <li class="mono">[[item.title]] ([[item.type]] — [[item.path]])</li>
+                </template>
+              </ul>
+            </div>
+          </template>
+        </div>
+
+        <paper-tabs selected="{{modeIndex}}">
+          <paper-tab>[[i18n('bulkdlq.rerun.modeExact')]]</paper-tab>
+          <paper-tab>[[i18n('bulkdlq.rerun.modeOverride')]]</paper-tab>
+        </paper-tabs>
+
+        <iron-pages selected="[[modeIndex]]">
+          <div class="field-row">
+            <label>[[i18n('bulkdlq.field.query')]]</label>
+            <div class="mono" style="padding:8px;background:#f5f5f5;border-radius:3px;">[[document.properties.dlq:query]]</div>
+          </div>
+          <div>
+            <nuxeo-textarea
+              label="[[i18n('bulkdlq.field.query')]]"
+              value="{{overrideQuery}}"
+              rows="3"
+            ></nuxeo-textarea>
+            <nuxeo-textarea
+              label="[[i18n('bulkdlq.field.paramsJson')]]"
+              value="{{overrideParamsJson}}"
+              rows="3"
+            ></nuxeo-textarea>
+            <div class="grid-2">
+              <nuxeo-input type="number" label="[[i18n('bulkdlq.field.batchSize')]]" value="{{overrideBatchSize}}"></nuxeo-input>
+              <nuxeo-input type="number" label="[[i18n('bulkdlq.field.bucketSize')]]" value="{{overrideBucketSize}}"></nuxeo-input>
+              <nuxeo-input type="number" label="[[i18n('bulkdlq.field.batchTimeout')]]" value="{{overrideTimeout}}"></nuxeo-input>
+              <nuxeo-input type="number" label="[[i18n('bulkdlq.field.queryLimit')]]" value="{{overrideQueryLimit}}"></nuxeo-input>
+            </div>
+            <div style="margin-top:8px;">
+              <paper-button on-tap="_runPreview" class="secondary">[[i18n('bulkdlq.rerun.refreshPreview')]]</paper-button>
+            </div>
+          </div>
+        </iron-pages>
+
+        <template is="dom-if" if="[[user.isAdministrator]]">
+          <div class="field-row">
+            <paper-checkbox checked="{{runAsOriginalUser}}">
+              [[i18n('bulkdlq.rerun.runAsOriginal')]] ([[document.properties.dlq:username]])
+            </paper-checkbox>
+          </div>
+        </template>
+
+        <nuxeo-input
+          label="[[i18n('bulkdlq.rerun.comment')]]"
+          value="{{comment}}"
+          placeholder="[[i18n('bulkdlq.rerun.commentPlaceholder')]]"
+        ></nuxeo-input>
+
+        <template is="dom-if" if="[[preview.destructive]]">
+          <div class="field-row">
+            <paper-checkbox checked="{{confirmedDestructive}}">
+              [[i18n('bulkdlq.rerun.confirmDestructive')]]
+            </paper-checkbox>
+          </div>
+        </template>
+      </paper-dialog-scrollable>
+
+      <div class="buttons">
+        <paper-button dialog-dismiss class="secondary">[[i18n('command.cancel')]]</paper-button>
+        <paper-button
+          class="primary"
+          on-tap="_submitRerun"
+          disabled="[[_isSubmitDisabled(preview, submitting, confirmedDestructive)]]"
+        >
+          [[i18n('bulkdlq.rerun.submit')]]
+        </paper-button>
+      </div>
+    </nuxeo-dialog>
+  </template>
+  <script>
+    Polymer({
+      is: 'bulk-dlq-rerun-dialog',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        document: Object,
+        user: Object,
+        modeIndex: { type: Number, value: 0 },
+        preview: { type: Object, value: () => ({ replayable: true, warnings: [], sampleDocuments: [] }) },
+        overrideQuery: String,
+        overrideParamsJson: String,
+        overrideBatchSize: Number,
+        overrideBucketSize: Number,
+        overrideTimeout: Number,
+        overrideQueryLimit: Number,
+        runAsOriginalUser: { type: Boolean, value: false },
+        confirmedDestructive: { type: Boolean, value: false },
+        comment: { type: String, value: '' },
+        submitting: { type: Boolean, value: false },
+      },
+      open(doc) {
+        if (doc) {
+          this.document = doc;
+        }
+        const p = (this.document && this.document.properties) || {};
+        this.modeIndex = 0;
+        this.overrideQuery = p['dlq:query'] || '';
+        this.overrideParamsJson = p['dlq:paramsJson'] || '';
+        this.overrideBatchSize = p['dlq:batchSize'] || null;
+        this.overrideBucketSize = p['dlq:bucketSize'] || null;
+        this.overrideTimeout = p['dlq:batchTransactionTimeout'] || null;
+        this.overrideQueryLimit = p['dlq:queryLimit'] != null ? p['dlq:queryLimit'] : null;
+        this.runAsOriginalUser = false;
+        this.confirmedDestructive = false;
+        this.comment = '';
+        this.$.dialog.open();
+        this._runPreview();
+      },
+      _runPreview() {
+        if (!this.document) return;
+        this.$.previewOp.input = this.document.uid;
+        this.$.previewOp.params = {
+          query: this.modeIndex === 1 ? this.overrideQuery : null,
+          runAsOriginalUser: this.runAsOriginalUser,
+        };
+        this.$.previewOp.execute().then((res) => {
+          this.preview = res || { replayable: false, warnings: [] };
+        }).catch((err) => {
+          this.preview = { replayable: false, nonReplayableReason: err.message || String(err), warnings: [] };
+        });
+      },
+      _submitRerun() {
+        if (!this.document) return;
+        this.submitting = true;
+        const isOverride = this.modeIndex === 1;
+        const params = {
+          mode: isOverride ? 'OVERRIDE' : 'EXACT',
+          runAsOriginalUser: this.runAsOriginalUser,
+          comment: this.comment || '',
+        };
+        if (isOverride) {
+          if (this.overrideQuery) params.query = this.overrideQuery;
+          if (this.overrideParamsJson) params.paramsJson = this.overrideParamsJson;
+          if (this.overrideBatchSize) params.batchSize = Number(this.overrideBatchSize);
+          if (this.overrideBucketSize) params.bucketSize = Number(this.overrideBucketSize);
+          if (this.overrideTimeout) params.batchTransactionTimeoutSeconds = Number(this.overrideTimeout);
+          if (this.overrideQueryLimit !== null && this.overrideQueryLimit !== '') {
+            params.queryLimit = Number(this.overrideQueryLimit);
+          }
+        }
+        this.$.rerunOp.input = this.document.uid;
+        this.$.rerunOp.params = params;
+        this.$.rerunOp.execute().then((res) => {
+          this.submitting = false;
+          this.$.dialog.close();
+          this.fire('notify', {
+            message: `${this.i18n('bulkdlq.rerun.submitted')} (${res.commandId})`,
+          });
+          this.fire('dlq-updated', { result: res });
+          this.fire('document-updated');
+        }).catch((err) => {
+          this.submitting = false;
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+      _isSubmitDisabled(preview, submitting, confirmedDestructive) {
+        if (submitting || !preview || !preview.replayable || preview.exclusiveRunning) {
+          return true;
+        }
+        return Boolean(preview.destructive && !confirmedDestructive);
+      },
+      _formatCount(c) {
+        return c >= 0 ? c : 'N/A';
+      },
+    });
+  </script>
+</dom-module>

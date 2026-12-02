@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.schedulers">
+
+  <require>org.nuxeo.ecm.core.scheduler.SchedulerService</require>
+
+  <extension target="org.nuxeo.ecm.core.scheduler.SchedulerService" point="schedule">
+    <!-- Nightly retention purge at 03:15 UTC -->
+    <schedule id="bulkActionDlqPurgeSchedule">
+      <eventId>bulkActionDlqPurgeEvent</eventId>
+      <eventCategory>BulkActionDLQ</eventCategory>
+      <cronExpression>0 15 3 * * ?</cronExpression>
+    </schedule>
+  </extension>
+
+</component>

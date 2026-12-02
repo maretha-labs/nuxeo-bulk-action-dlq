@@ -1,0 +1,103 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="nuxeo-bulkactiondlq-search-form">
+  <template>
+    <style include="nuxeo-styles">
+      .filters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 14px;
+        margin-bottom: 12px;
+      }
+      .section {
+        min-width: 0;
+      }
+    </style>
+
+    <div class="filters">
+      <nuxeo-input
+        class="section"
+        type="search"
+        label="[[i18n('defaultSearch.fullText')]]"
+        value="{{searchTerm}}"
+        placeholder="[[i18n('bulkdlq.search.fulltextPlaceholder')]]"
+        on-keydown="_checkForEnter"
+      ></nuxeo-input>
+
+      <nuxeo-input
+        class="section"
+        label="[[i18n('bulkdlq.field.commandId')]]"
+        value="{{params.dlq_commandId}}"
+        placeholder="e.g. a1b2c3d4"
+      ></nuxeo-input>
+
+      <nuxeo-user-suggestion
+        class="section"
+        min-chars="1"
+        search-type="USER_TYPE"
+        label="[[i18n('bulkdlq.field.username')]]"
+        value="{{params.dlq_username}}"
+        multiple
+      ></nuxeo-user-suggestion>
+
+      <nuxeo-input
+        class="section"
+        type="number"
+        label="[[i18n('bulkdlq.search.minErrorCount')]]"
+        value="{{params.dlq_minErrorCount}}"
+      ></nuxeo-input>
+    </div>
+
+    <div class="filters">
+      <div class="section">
+        <label>[[i18n('bulkdlq.field.action')]]</label>
+        <nuxeo-dropdown-aggregation data="[[aggregations.action_agg]]" value="{{params.action_agg}}" multiple></nuxeo-dropdown-aggregation>
+      </div>
+      <div class="section">
+        <nuxeo-checkbox-aggregation data="[[aggregations.triage_status_agg]]" value="{{params.triage_status_agg}}" label="[[i18n('bulkdlq.field.triageStatus')]]" collapsible></nuxeo-checkbox-aggregation>
+      </div>
+      <div class="section">
+        <nuxeo-checkbox-aggregation data="[[aggregations.state_agg]]" value="{{params.state_agg}}" label="[[i18n('bulkdlq.field.state')]]" collapsible></nuxeo-checkbox-aggregation>
+      </div>
+      <div class="section">
+        <nuxeo-checkbox-aggregation data="[[aggregations.severity_agg]]" value="{{params.severity_agg}}" label="[[i18n('bulkdlq.field.severity')]]" collapsible></nuxeo-checkbox-aggregation>
+      </div>
+      <div class="section">
+        <nuxeo-checkbox-aggregation data="[[aggregations.failure_category_agg]]" value="{{params.failure_category_agg}}" label="[[i18n('bulkdlq.field.failureCategory')]]" collapsible></nuxeo-checkbox-aggregation>
+      </div>
+      <div class="section">
+        <nuxeo-checkbox-aggregation data="[[aggregations.completed_time_agg]]" value="{{params.completed_time_agg}}" label="[[i18n('bulkdlq.field.completedTime')]]" collapsible></nuxeo-checkbox-aggregation>
+      </div>
+    </div>
+  </template>
+  <script>
+    Polymer({
+      is: 'nuxeo-bulkactiondlq-search-form',
+      behaviors: [Nuxeo.LayoutBehavior, Nuxeo.I18nBehavior],
+      properties: {
+        params: { type: Object, value: () => ({}), notify: true },
+        aggregations: { type: Object, value: () => ({}), notify: true },
+        searchTerm: { type: String, notify: true },
+      },
+      clear() {
+        this.searchTerm = '';
+        this._search();
+      },
+      _search() {
+        if (this.searchTerm) {
+          this.set('params.ecm_fulltext', this.formatFulltext(this.searchTerm));
+        } else if (this.params && this.params.ecm_fulltext) {
+          this.set('params.ecm_fulltext', '');
+          delete this.params.ecm_fulltext;
+        }
+      },
+      _checkForEnter(e) {
+        if (e.keyCode === 13) {
+          this._search();
+        }
+      },
+    });
+  </script>
+</dom-module>

@@ -1,0 +1,98 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-triage-button">
+  <template>
+    <style include="nuxeo-styles nuxeo-action-button-styles">
+      nuxeo-dialog {
+        width: 520px;
+        max-width: 90vw;
+      }
+      select {
+        width: 100%;
+        padding: 8px;
+        margin: 6px 0 12px;
+        border: 1px solid var(--nuxeo-border, #ccc);
+        border-radius: 3px;
+      }
+    </style>
+
+    <nuxeo-operation id="triageOp" op="BulkDLQ.Triage"></nuxeo-operation>
+
+    <div class="action" on-tap="_open">
+      <paper-icon-button icon="icons:assignment-turned-in" noink></paper-icon-button>
+      <span class="label" hidden$="[[!showLabel]]">[[i18n('bulkdlq.action.triage')]]</span>
+      <nuxeo-tooltip>[[i18n('bulkdlq.action.triage')]]</nuxeo-tooltip>
+    </div>
+
+    <nuxeo-dialog id="dialog" with-backdrop>
+      <h2>[[i18n('bulkdlq.triage.title')]]</h2>
+      <paper-dialog-scrollable>
+        <label>[[i18n('bulkdlq.field.triageStatus')]]</label>
+        <select value="{{triageStatus::change}}">
+          <option value="NEW">NEW</option>
+          <option value="INVESTIGATING">INVESTIGATING</option>
+          <option value="RETRIED">RETRIED</option>
+          <option value="RETRY_FAILED">RETRY_FAILED</option>
+          <option value="RESOLVED">RESOLVED</option>
+          <option value="IGNORED">IGNORED</option>
+        </select>
+
+        <label>[[i18n('bulkdlq.field.severity')]]</label>
+        <select value="{{severity::change}}">
+          <option value="CRITICAL">CRITICAL</option>
+          <option value="HIGH">HIGH</option>
+          <option value="MEDIUM">MEDIUM</option>
+          <option value="LOW">LOW</option>
+        </select>
+
+        <nuxeo-input label="[[i18n('bulkdlq.field.assignedTo')]]" value="{{assignedTo}}"></nuxeo-input>
+        <nuxeo-textarea label="[[i18n('bulkdlq.field.resolutionNotes')]]" value="{{resolutionNotes}}" rows="4"></nuxeo-textarea>
+      </paper-dialog-scrollable>
+      <div class="buttons">
+        <paper-button dialog-dismiss class="secondary">[[i18n('command.cancel')]]</paper-button>
+        <paper-button class="primary" on-tap="_save">[[i18n('command.save')]]</paper-button>
+      </div>
+    </nuxeo-dialog>
+  </template>
+  <script>
+    Polymer({
+      is: 'bulk-dlq-triage-button',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        document: Object,
+        showLabel: { type: Boolean, value: false },
+        triageStatus: String,
+        severity: String,
+        assignedTo: String,
+        resolutionNotes: String,
+      },
+      _open() {
+        const p = (this.document && this.document.properties) || {};
+        this.triageStatus = p['dlq:triageStatus'] || 'NEW';
+        this.severity = p['dlq:severity'] || 'MEDIUM';
+        this.assignedTo = p['dlq:assignedTo'] || '';
+        this.resolutionNotes = p['dlq:resolutionNotes'] || '';
+        this.$.dialog.open();
+      },
+      _save() {
+        this.$.triageOp.input = this.document.uid;
+        this.$.triageOp.params = {
+          triageStatus: this.triageStatus,
+          severity: this.severity,
+          assignedTo: this.assignedTo,
+          resolutionNotes: this.resolutionNotes,
+        };
+        this.$.triageOp.execute().then(() => {
+          this.$.dialog.close();
+          this.fire('notify', { message: this.i18n('bulkdlq.triage.saved') });
+          this.fire('document-updated');
+          this.fire('dlq-updated');
+        }).catch((err) => {
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+    });
+  </script>
+</dom-module>

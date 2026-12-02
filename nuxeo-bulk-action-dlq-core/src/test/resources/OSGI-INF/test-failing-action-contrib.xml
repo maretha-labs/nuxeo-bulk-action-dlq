@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.test.action">
+
+  <require>org.nuxeo.ecm.core.bulk.config</require>
+
+  <extension target="org.nuxeo.ecm.core.bulk" point="actions">
+    <action name="testDlqAction" inputStream="bulk/testDlqAction" bucketSize="1" batchSize="1" httpEnabled="true" />
+  </extension>
+
+  <extension target="org.nuxeo.runtime.stream.service" point="streamProcessor">
+    <streamProcessor name="testDlqAction" class="io.maretha.bulkdlq.TestFailingBulkAction"
+                     defaultConcurrency="1" defaultPartitions="1">
+      <policy name="default" maxRetries="0" continueOnFailure="true" />
+    </streamProcessor>
+  </extension>
+
+</component>

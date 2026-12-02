@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.operations">
+
+  <require>io.maretha.bulkdlq.service</require>
+  <require>io.maretha.bulkdlq.configService</require>
+
+  <extension target="org.nuxeo.ecm.core.operation.OperationServiceComponent" point="operations">
+    <operation class="io.maretha.bulkdlq.operations.GetDlqStatsOperation" />
+    <operation class="io.maretha.bulkdlq.operations.GetDlqConfigOperation" />
+    <operation class="io.maretha.bulkdlq.operations.SaveDlqConfigOperation" />
+    <operation class="io.maretha.bulkdlq.operations.ResetDlqConfigOperation" />
+    <operation class="io.maretha.bulkdlq.operations.PreviewDlqRerunOperation" />
+    <operation class="io.maretha.bulkdlq.operations.RerunDlqOperation" />
+    <operation class="io.maretha.bulkdlq.operations.BatchRerunDlqOperation" />
+    <operation class="io.maretha.bulkdlq.operations.TriageDlqOperation" />
+    <operation class="io.maretha.bulkdlq.operations.RefreshDlqStatusOperation" />
+  </extension>
+
+</component>

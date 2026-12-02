@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<xs:schema targetNamespace="http://maretha.io/nuxeo/schemas/bulk_action_dlq_search"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:nxs="http://maretha.io/nuxeo/schemas/bulk_action_dlq_search">
+
+  <xs:simpleType name="stringList">
+    <xs:list itemType="xs:string" />
+  </xs:simpleType>
+
+  <xs:element name="ecm_fulltext" type="xs:string" />
+  <xs:element name="dlq_commandId" type="xs:string" />
+  <xs:element name="dlq_username" type="nxs:stringList" />
+  <xs:element name="dlq_assignedTo" type="xs:string" />
+  <xs:element name="dlq_minErrorCount" type="xs:integer" />
+
+  <!-- Facet aggregations -->
+  <xs:element name="action_agg" type="nxs:stringList" />
+  <xs:element name="state_agg" type="nxs:stringList" />
+  <xs:element name="triage_status_agg" type="nxs:stringList" />
+  <xs:element name="failure_category_agg" type="nxs:stringList" />
+  <xs:element name="severity_agg" type="nxs:stringList" />
+  <xs:element name="error_code_agg" type="nxs:stringList" />
+  <xs:element name="username_agg" type="nxs:stringList" />
+  <xs:element name="completed_time_agg" type="nxs:stringList" />
+
+</xs:schema>

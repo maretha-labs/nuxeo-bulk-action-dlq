@@ -1,0 +1,99 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-kpi-strip">
+  <template>
+    <style include="nuxeo-styles">
+      :host {
+        display: block;
+        margin-bottom: 16px;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+      }
+      .kpi-card {
+        background: var(--nuxeo-box, #fff);
+        border: 1px solid var(--nuxeo-border, #e0e0e0);
+        border-radius: 4px;
+        padding: 14px 16px;
+      }
+      .kpi-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--nuxeo-text-light, #666);
+      }
+      .kpi-value {
+        font-size: 24px;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .kpi-value.critical {
+        color: #c62828;
+      }
+      .kpi-value.open {
+        color: #e65100;
+      }
+      .kpi-value.resolved {
+        color: #2e7d32;
+      }
+      .kpi-value.action {
+        font-size: 16px;
+        word-break: break-word;
+      }
+    </style>
+
+    <nuxeo-operation id="statsOp" op="BulkDLQ.GetStats"></nuxeo-operation>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">[[i18n('bulkdlq.kpi.open')]]</div>
+        <div class="kpi-value open">[[stats.openCount]]</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">[[i18n('bulkdlq.kpi.critical')]]</div>
+        <div class="kpi-value critical">[[stats.criticalCount]]</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">[[i18n('bulkdlq.kpi.retried')]]</div>
+        <div class="kpi-value">[[stats.retriedCount]]</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">[[i18n('bulkdlq.kpi.resolved24h')]]</div>
+        <div class="kpi-value resolved">[[stats.resolvedLast24h]]</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">[[i18n('bulkdlq.kpi.topAction')]]</div>
+        <div class="kpi-value action">[[_formatTopAction(stats.topFailingAction)]]</div>
+      </div>
+    </div>
+  </template>
+  <script>
+    Polymer({
+      is: 'bulk-dlq-kpi-strip',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        stats: {
+          type: Object,
+          value: () => ({ openCount: 0, criticalCount: 0, retriedCount: 0, resolvedLast24h: 0, topFailingAction: '' }),
+        },
+      },
+      attached() {
+        this.refresh();
+      },
+      refresh() {
+        this.$.statsOp.execute().then((res) => {
+          if (res) {
+            this.stats = res;
+          }
+        }).catch(() => {});
+      },
+      _formatTopAction(name) {
+        return name || '—';
+      },
+    });
+  </script>
+</dom-module>

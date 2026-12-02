@@ -1,0 +1,85 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="nuxeo-bulkactiondlq-edit-layout">
+  <template>
+    <style include="nuxeo-styles">
+      .readonly-note {
+        background: #f5f5f5;
+        border-left: 3px solid #757575;
+        padding: 8px 12px;
+        font-size: 12px;
+        margin-bottom: 14px;
+      }
+      select {
+        width: 100%;
+        padding: 8px;
+        margin: 4px 0 12px;
+        border: 1px solid var(--nuxeo-border, #ccc);
+        border-radius: 3px;
+      }
+      .field-row {
+        margin-bottom: 12px;
+      }
+      .field-row label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+    </style>
+
+    <div class="readonly-note">
+      [[i18n('bulkdlq.edit.forensicReadonlyNote')]]
+    </div>
+
+    <div role="widget" class="field-row">
+      <label>[[i18n('bulkdlq.field.triageStatus')]]</label>
+      <select value="{{document.properties.dlq:triageStatus::change}}">
+        <option value="NEW">NEW</option>
+        <option value="INVESTIGATING">INVESTIGATING</option>
+        <option value="RETRIED">RETRIED</option>
+        <option value="RETRY_FAILED">RETRY_FAILED</option>
+        <option value="RESOLVED">RESOLVED</option>
+        <option value="IGNORED">IGNORED</option>
+      </select>
+    </div>
+
+    <div role="widget" class="field-row">
+      <label>[[i18n('bulkdlq.field.severity')]]</label>
+      <select value="{{document.properties.dlq:severity::change}}">
+        <option value="CRITICAL">CRITICAL</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </div>
+
+    <nuxeo-input
+      role="widget"
+      label="[[i18n('bulkdlq.field.assignedTo')]]"
+      value="{{document.properties.dlq:assignedTo}}"
+    ></nuxeo-input>
+
+    <nuxeo-textarea
+      role="widget"
+      label="[[i18n('bulkdlq.field.resolutionNotes')]]"
+      value="{{document.properties.dlq:resolutionNotes}}"
+      rows="5"
+    ></nuxeo-textarea>
+  </template>
+
+  <script>
+    Polymer({
+      is: 'nuxeo-bulkactiondlq-edit-layout',
+      behaviors: [Nuxeo.LayoutBehavior, Nuxeo.I18nBehavior],
+      properties: {
+        document: {
+          type: Object,
+          notify: true,
+        },
+      },
+    });
+  </script>
+</dom-module>

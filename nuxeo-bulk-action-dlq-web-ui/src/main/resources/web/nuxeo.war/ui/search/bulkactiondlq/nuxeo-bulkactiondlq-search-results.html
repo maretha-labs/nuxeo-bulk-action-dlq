@@ -1,0 +1,259 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="nuxeo-bulkactiondlq-search-results">
+  <template>
+    <style include="nuxeo-styles">
+      nuxeo-data-table {
+        display: block;
+        min-height: 480px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .sev-CRITICAL { background: #ffebee; color: #b71c1c; }
+      .sev-HIGH { background: #fff3e0; color: #e65100; }
+      .sev-MEDIUM { background: #fffde7; color: #f57f17; }
+      .sev-LOW { background: #e8f5e9; color: #2e7d32; }
+      .triage-RESOLVED { background: #e8f5e9; color: #1b5e20; }
+      .triage-RETRIED { background: #e3f2fd; color: #0d47a1; }
+      .triage-RETRY_FAILED { background: #ffebee; color: #c62828; }
+      .triage-NEW { background: #fff3e0; color: #e65100; }
+      .triage-INVESTIGATING { background: #ede7f6; color: #4527a0; }
+      .triage-IGNORED { background: #eceff1; color: #455a64; }
+      .ellipsis-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .row-actions {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .mini-btn {
+        font-size: 11px;
+        padding: 4px 8px;
+        min-width: auto;
+      }
+      pre.log-preview {
+        max-height: 400px;
+        overflow: auto;
+        background: #1e1e1e;
+        color: #f1f1f1;
+        padding: 12px;
+        border-radius: 4px;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+    </style>
+
+    <nuxeo-operation id="batchRerunOp" op="BulkDLQ.BatchRerun"></nuxeo-operation>
+    <nuxeo-operation id="batchTriageOp" op="BulkDLQ.Triage"></nuxeo-operation>
+
+    <nuxeo-results
+      id="results"
+      name="bulkactiondlq"
+      nx-provider="[[nxProvider]]"
+      selected-items="{{selectedItems}}"
+      display-mode="table"
+      sort-options="[[sortOptions]]"
+      display-sort
+      display-quick-filters
+      on-refresh="_refreshResults"
+    >
+      <div slot="actions">
+        <template is="dom-if" if="[[selectedItems.length]]">
+          <paper-button class="primary mini-btn" on-tap="_batchRerun">
+            [[i18n('bulkdlq.action.batchRerun')]] ([[selectedItems.length]])
+          </paper-button>
+          <paper-button class="secondary mini-btn" on-tap="_batchResolve">
+            [[i18n('bulkdlq.action.markResolved')]] ([[selectedItems.length]])
+          </paper-button>
+        </template>
+        <nuxeo-csv-export-button provider="[[nxProvider]]"></nuxeo-csv-export-button>
+      </div>
+
+      <nuxeo-data-table
+        name="table"
+        icon="nuxeo:view-list"
+        settings-enabled
+        empty-label="[[i18n('bulkdlq.search.noResults')]]"
+        selection-enabled
+        on-row-clicked="_navigate"
+      >
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.field.action')]]" field="dlq:action" sort-by="dlq:action" flex="140">
+          <template>
+            <div>
+              <a class="ellipsis" href$="[[urlFor(item)]]"><strong>[[item.properties.dlq:action]]</strong></a>
+              <div style="font-size:11px;color:#666;font-family:monospace;">
+                [[_shortId(item.properties.dlq:commandId)]]
+                <template is="dom-if" if="[[_hasParent(item)]]">
+                  · #[[item.properties.dlq:attemptNumber]]
+                </template>
+              </div>
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.col.status')]]" field="dlq:triageStatus" sort-by="dlq:triageStatus" flex="120">
+          <template>
+            <div>
+              <span class$="pill triage-[[item.properties.dlq:triageStatus]]">[[item.properties.dlq:triageStatus]]</span>
+              <span class$="pill sev-[[item.properties.dlq:severity]]">[[item.properties.dlq:severity]]</span>
+              <div style="font-size:11px;color:#666;margin-top:2px;">[[item.properties.dlq:state]]</div>
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.col.metrics')]]" field="dlq:errorCount" sort-by="dlq:errorCount" flex="110">
+          <template>
+            <div style="font-size:12px;">
+              <strong>[[item.properties.dlq:errorCount]]</strong> / [[item.properties.dlq:total]]
+              <div style="font-size:11px;color:#666;">[[item.properties.dlq:errorRatePercent]]% err</div>
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.col.whatFailed')]]" field="dlq:errorMessage" flex="180">
+          <template>
+            <div>
+              <nuxeo-tag>[[item.properties.dlq:failureCategory]]</nuxeo-tag>
+              <div class="ellipsis-2" title="[[item.properties.dlq:errorMessage]]">[[item.properties.dlq:errorMessage]]</div>
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.field.recommendedNextSteps')]]" field="dlq:recommendedNextSteps" flex="200">
+          <template>
+            <div class="ellipsis-2" title="[[item.properties.dlq:recommendedNextSteps]]">
+              [[item.properties.dlq:recommendedNextSteps]]
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.field.completedTime')]]" field="dlq:completedTime" sort-by="dlq:completedTime" flex="100">
+          <template>
+            <nuxeo-date datetime="[[item.properties.dlq:completedTime]]"></nuxeo-date>
+          </template>
+        </nuxeo-data-table-column>
+
+        <nuxeo-data-table-column name="[[i18n('bulkdlq.col.actions')]]" flex="150">
+          <template>
+            <div class="row-actions" on-click="_stopPropagation">
+              <paper-button
+                class="primary mini-btn"
+                on-tap="_openRerunForRow"
+                disabled="[[!item.properties.dlq:replayable]]"
+              >
+                [[i18n('bulkdlq.action.rerun')]]
+              </paper-button>
+              <paper-button class="secondary mini-btn" on-tap="_openLogsForRow">
+                [[i18n('bulkdlq.action.logs')]]
+              </paper-button>
+            </div>
+          </template>
+        </nuxeo-data-table-column>
+      </nuxeo-data-table>
+    </nuxeo-results>
+
+    <bulk-dlq-rerun-dialog id="rerunDialog" on-dlq-updated="_onDlqUpdated"></bulk-dlq-rerun-dialog>
+
+    <nuxeo-dialog id="logsDialog" with-backdrop>
+      <h2>[[i18n('bulkdlq.logs.quickTitle')]]: [[inspectedDoc.properties.dlq:action]]</h2>
+      <paper-dialog-scrollable>
+        <div style="margin-bottom:8px;">
+          <strong>[[i18n('bulkdlq.field.recommendedNextSteps')]]:</strong>
+          <div style="white-space:pre-line;font-size:13px;margin-top:4px;">[[inspectedDoc.properties.dlq:recommendedNextSteps]]</div>
+        </div>
+        <pre class="log-preview">[[inspectedDoc.properties.dlq:metricsSummaryText]]
+
+[[inspectedDoc.properties.dlq:errorDetailsText]]</pre>
+      </paper-dialog-scrollable>
+      <div class="buttons">
+        <template is="dom-if" if="[[inspectedDoc.properties.file:content.data]]">
+          <a href="[[inspectedDoc.properties.file:content.data]]" target="_blank" style="text-decoration:none;">
+            <paper-button class="secondary">[[i18n('bulkdlq.action.downloadBlob')]]</paper-button>
+          </a>
+        </template>
+        <paper-button dialog-dismiss class="primary">[[i18n('command.close')]]</paper-button>
+      </div>
+    </nuxeo-dialog>
+  </template>
+  <script>
+    Polymer({
+      is: 'nuxeo-bulkactiondlq-search-results',
+      behaviors: [Nuxeo.LayoutBehavior, Nuxeo.I18nBehavior],
+      properties: {
+        nxProvider: Object,
+        selectedItems: { type: Array, value: () => [] },
+        inspectedDoc: Object,
+        sortOptions: { type: Array, value: () => [] },
+      },
+      attached() {
+        this.sortOptions = [
+          { field: 'dlq:completedTime', label: this.i18n('bulkdlq.field.completedTime'), order: 'desc' },
+          { field: 'dlq:errorCount', label: this.i18n('bulkdlq.field.errorCount'), order: 'desc' },
+          { field: 'dlq:action', label: this.i18n('bulkdlq.field.action'), order: 'asc' },
+          { field: 'dlq:severity', label: this.i18n('bulkdlq.field.severity'), order: 'asc' },
+        ];
+      },
+      _navigate(e) {
+        this.fire('navigate', { doc: (e.model || e.detail).item, index: (e.model || e.detail).index });
+      },
+      _stopPropagation(e) {
+        e.stopPropagation();
+      },
+      _openRerunForRow(e) {
+        e.stopPropagation();
+        this.$.rerunDialog.open(e.model.item);
+      },
+      _openLogsForRow(e) {
+        e.stopPropagation();
+        this.inspectedDoc = e.model.item;
+        this.$.logsDialog.open();
+      },
+      _batchRerun() {
+        const uids = this.selectedItems.map((d) => d.uid);
+        this.$.batchRerunOp.input = uids;
+        this.$.batchRerunOp.params = {};
+        this.$.batchRerunOp.execute().then((res) => {
+          this.fire('notify', {
+            message: `Batch Re-run: ${res.submitted} submitted, ${res.skipped} skipped, ${res.failed} failed`,
+          });
+          this._onDlqUpdated();
+        }).catch((err) => this.fire('notify', { message: err.message || String(err) }));
+      },
+      _batchResolve() {
+        const uids = this.selectedItems.map((d) => d.uid);
+        this.$.batchTriageOp.input = uids;
+        this.$.batchTriageOp.params = { triageStatus: 'RESOLVED' };
+        this.$.batchTriageOp.execute().then(() => {
+          this.fire('notify', { message: this.i18n('bulkdlq.triage.saved') });
+          this._onDlqUpdated();
+        }).catch((err) => this.fire('notify', { message: err.message || String(err) }));
+      },
+      _onDlqUpdated() {
+        this._refreshResults();
+        this.fire('dlq-updated');
+      },
+      _refreshResults() {
+        this.$.results.fetch();
+      },
+      _shortId(id) {
+        return id && id.length > 10 ? id.slice(0, 10) : id || '';
+      },
+      _hasParent(item) {
+        return Boolean(item && item.properties && item.properties['dlq:parentDlqId']);
+      },
+    });
+  </script>
+</dom-module>

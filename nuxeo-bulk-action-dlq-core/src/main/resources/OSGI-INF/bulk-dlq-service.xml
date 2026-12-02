@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.service">
+
+  <require>io.maretha.bulkdlq.types</require>
+  <require>io.maretha.bulkdlq.configService</require>
+
+  <implementation class="io.maretha.bulkdlq.service.BulkActionDlqServiceImpl" />
+
+  <service>
+    <provide interface="io.maretha.bulkdlq.service.BulkActionDlqService" />
+  </service>
+
+  <extension-point name="failureClassifiers">
+    <documentation>
+      Extensible rules mapping Bulk Action failure states, action names, error codes, and message patterns
+      to failureCategory, severity, and recommendedNextSteps.
+    </documentation>
+    <object class="io.maretha.bulkdlq.classifier.FailureClassifierDescriptor" />
+  </extension-point>
+
+</component>

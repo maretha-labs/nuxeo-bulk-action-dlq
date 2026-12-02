@@ -2,6 +2,14 @@
   (C) Copyright 2026 Maretha Solutions
   Licensed under the Apache License, Version 2.0
 -->
+<link rel="import" href="bulk-dlq/bulk-dlq-kpi-strip.html">
+<link rel="import" href="bulk-dlq/bulk-dlq-rerun-dialog.html">
+<link rel="import" href="bulk-dlq/bulk-dlq-rerun-button.html">
+<link rel="import" href="bulk-dlq/bulk-dlq-triage-button.html">
+<link rel="import" href="bulk-dlq/bulk-dlq-config-panel.html">
+<link rel="import" href="bulk-dlq/bulk-dlq-admin-page.html">
+
+<!-- Administration-only entry (no left navigation drawer item) -->
 <nuxeo-slot-content name="bulkActionDlqAdminMenuItem" slot="ADMINISTRATION_MENU" order="65">
   <template>
     <nuxeo-filter user="[[user]]" group="BulkDLQViewer,BulkDLQOperator,administrators">
@@ -20,18 +28,36 @@
   <template>
     <nuxeo-filter user="[[user]]" group="BulkDLQViewer,BulkDLQOperator,administrators">
       <template>
-        <nuxeo-search-page
-          id="bulkActionDlqSearch"
-          name="bulk-action-dlq"
-          heading="bulkdlq.admin.heading"
-          provider="bulk_action_dlq_search"
-          schemas="dublincore,common,uid,file,bulk_action_dlq"
-          search-name="bulkactiondlq"
-          show-filters
-          opened
-          auto
-          stop-error-propagation
-        ></nuxeo-search-page>
+        <bulk-dlq-admin-page name="bulk-action-dlq" user="[[user]]"></bulk-dlq-admin-page>
+      </template>
+    </nuxeo-filter>
+  </template>
+</nuxeo-slot-content>
+
+<!-- BulkActionDLQ Document Header Actions -->
+<nuxeo-slot-content name="bulkActionDlqRerunAction" slot="DOCUMENT_ACTIONS" order="15">
+  <template>
+    <nuxeo-filter
+      user="[[user]]"
+      document="[[document]]"
+      expression="document && document.type === 'BulkActionDLQ' && (user.isAdministrator || this.hasPermission(document, 'BulkDLQRerun'))"
+    >
+      <template>
+        <bulk-dlq-rerun-button document="[[document]]" user="[[user]]"></bulk-dlq-rerun-button>
+      </template>
+    </nuxeo-filter>
+  </template>
+</nuxeo-slot-content>
+
+<nuxeo-slot-content name="bulkActionDlqTriageAction" slot="DOCUMENT_ACTIONS" order="16">
+  <template>
+    <nuxeo-filter
+      user="[[user]]"
+      document="[[document]]"
+      expression="document && document.type === 'BulkActionDLQ' && (user.isAdministrator || this.hasPermission(document, 'BulkDLQTriage') || this.hasPermission(document, 'Write'))"
+    >
+      <template>
+        <bulk-dlq-triage-button document="[[document]]"></bulk-dlq-triage-button>
       </template>
     </nuxeo-filter>
   </template>
@@ -40,5 +66,5 @@
 <script type="module">
   window.nuxeo = window.nuxeo || {};
   window.nuxeo.importBlacklist = window.nuxeo.importBlacklist || [];
-  window.nuxeo.importBlacklist.push('BulkActionDLQ', 'BulkActionDLQRoot', 'BulkActionDLQFolder');
+  window.nuxeo.importBlacklist.push('BulkActionDLQ', 'BulkActionDLQConfig', 'BulkActionDLQRoot', 'BulkActionDLQFolder');
 </script>

@@ -1,0 +1,313 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-config-panel">
+  <template>
+    <style include="nuxeo-styles">
+      :host {
+        display: block;
+      }
+      .precedence-banner {
+        padding: 12px 16px;
+        border-radius: 4px;
+        margin-bottom: 16px;
+        background: #e3f2fd;
+        border-left: 4px solid #1565c0;
+        font-size: 13px;
+      }
+      .precedence-banner.document {
+        background: #e8f5e9;
+        border-left-color: #2e7d32;
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+      .field-card {
+        border: 1px solid var(--nuxeo-border, #e0e0e0);
+        border-radius: 4px;
+        padding: 12px;
+        background: var(--nuxeo-box, #fff);
+      }
+      .field-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .field-title {
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .pill.conf {
+        background: #e3f2fd;
+        color: #0d47a1;
+      }
+      .pill.document {
+        background: #e8f5e9;
+        color: #1b5e20;
+      }
+      .pill.default {
+        background: #f5f5f5;
+        color: #616161;
+      }
+      .conflict-badge {
+        margin-top: 6px;
+        padding: 6px 8px;
+        border-radius: 3px;
+        background: #fff3e0;
+        border-left: 3px solid #ef6c00;
+        font-size: 12px;
+      }
+      .meta-line {
+        font-size: 11px;
+        color: var(--nuxeo-text-light, #666);
+        margin-top: 4px;
+        font-family: monospace;
+      }
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        align-items: center;
+      }
+      input[type='text'],
+      input[type='number'],
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 7px 8px;
+        border: 1px solid var(--nuxeo-border, #ccc);
+        border-radius: 3px;
+        font-size: 13px;
+      }
+    </style>
+
+    <nuxeo-operation id="getConfigOp" op="BulkDLQ.GetConfig"></nuxeo-operation>
+    <nuxeo-operation id="saveConfigOp" op="BulkDLQ.SaveConfig"></nuxeo-operation>
+    <nuxeo-operation id="resetConfigOp" op="BulkDLQ.ResetConfig"></nuxeo-operation>
+
+    <div class$="precedence-banner [[config.precedence]]">
+      <div>
+        <strong>[[i18n('bulkdlq.config.precedenceLabel')]]:</strong>
+        <code>[[config.precedence]]</code>
+        —
+        <template is="dom-if" if="[[_isConfPrecedence(config.precedence)]]">
+          [[i18n('bulkdlq.config.precedenceConfDesc')]]
+        </template>
+        <template is="dom-if" if="[[!_isConfPrecedence(config.precedence)]]">
+          [[i18n('bulkdlq.config.precedenceDocDesc')]]
+        </template>
+      </div>
+      <div class="meta-line">
+        [[i18n('bulkdlq.config.docPath')]]: [[config.configDocPath]] (HiddenInNavigation)
+        &nbsp;|&nbsp;
+        [[i18n('bulkdlq.config.conflicts')]]: [[config.conflictCount]]
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <template is="dom-if" if="[[user.isAdministrator]]">
+        <paper-button class="primary" on-tap="_save" disabled="[[saving]]">
+          [[i18n('bulkdlq.config.save')]]
+        </paper-button>
+        <paper-button class="secondary" on-tap="_resetAll" disabled="[[saving]]">
+          [[i18n('bulkdlq.config.resetAll')]]
+        </paper-button>
+      </template>
+      <paper-button class="secondary" on-tap="refresh">
+        [[i18n('bulkdlq.action.refresh')]]
+      </paper-button>
+    </div>
+
+    <div class="grid-2">
+      <template is="dom-repeat" items="[[fieldList]]">
+        <div class="field-card">
+          <div class="field-head">
+            <span class="field-title">[[item.label]]</span>
+            <span class$="pill [[item.effectiveSource]]">[[item.effectiveSource]]</span>
+          </div>
+
+          <template is="dom-if" if="[[_isType(item.type, 'boolean')]]">
+            <label style="display:flex;align-items:center;gap:8px;">
+              <input
+                type="checkbox"
+                checked="{{item.draftValue::change}}"
+                disabled="[[!user.isAdministrator]]"
+                on-change="_onDraftChange"
+              />
+              <span>[[i18n('bulkdlq.config.effective')]]: <strong>[[item.effectiveValue]]</strong></span>
+            </label>
+          </template>
+
+          <template is="dom-if" if="[[_isType(item.type, 'select')]]">
+            <select
+              value="{{item.draftValue::change}}"
+              disabled="[[!user.isAdministrator]]"
+              on-change="_onDraftChange"
+            >
+              <template is="dom-repeat" items="[[item.options]]" as="opt">
+                <option value="[[opt]]" selected$="[[_eq(opt, item.draftValue)]]">[[opt]]</option>
+              </template>
+            </select>
+          </template>
+
+          <template is="dom-if" if="[[_isType(item.type, 'number')]]">
+            <input
+              type="number"
+              value="{{item.draftValue::input}}"
+              disabled="[[!user.isAdministrator]]"
+            />
+          </template>
+
+          <template is="dom-if" if="[[_isType(item.type, 'text')]]">
+            <input
+              type="text"
+              value="{{item.draftValue::input}}"
+              disabled="[[!user.isAdministrator]]"
+            />
+          </template>
+
+          <div class="meta-line">
+            conf: [[item.confKey]] = [[_fmtVal(item.confValue)]] | default: [[_fmtVal(item.defaultValue)]]
+          </div>
+
+          <template is="dom-if" if="[[item.hasConflict]]">
+            <div class="conflict-badge">
+              [[_conflictText(config.precedence, item)]]
+            </div>
+          </template>
+        </div>
+      </template>
+    </div>
+  </template>
+  <script>
+    const FIELD_SPECS = [
+      { key: 'enabled', label: 'Enable Bulk Action DLQ Capture', type: 'boolean' },
+      { key: 'captureAborted', label: 'Capture ABORTED Jobs', type: 'boolean' },
+      { key: 'captureStalled', label: 'Capture STALLED / Poison-Pill Jobs', type: 'boolean' },
+      { key: 'stallThresholdMinutes', label: 'Stall Inactivity Threshold (minutes)', type: 'number' },
+      { key: 'captureQueryLimitReached', label: 'Capture Query-Limit Truncated Jobs', type: 'boolean' },
+      { key: 'storageMode', label: 'Metrics/Log Storage Mode', type: 'select', options: ['both', 'blob', 'text'] },
+      { key: 'attachJsonReport', label: 'Attach JSON Report in files:files', type: 'boolean' },
+      { key: 'logCollectorEnabled', label: 'Attach Correlated Server Log Excerpts', type: 'boolean' },
+      { key: 'excludedActions', label: 'Excluded Actions (comma-separated)', type: 'text', isList: true },
+      { key: 'destructiveActions', label: 'Destructive Actions Requiring Confirmation', type: 'text', isList: true },
+      { key: 'maxErrorDeltasPerCommand', label: 'Max Error Deltas Buffered per Command', type: 'number' },
+      { key: 'maxInlineTextBytes', label: 'Max Inline Text Bytes', type: 'number' },
+      { key: 'maxBlobSizeBytes', label: 'Max file:content Blob Size (bytes)', type: 'number' },
+      { key: 'kvTtlDays', label: 'KV Mirror Retention (days)', type: 'number' },
+      { key: 'rateLimitMaxPerActionPerHour', label: 'Rate Limit Max DLQ Docs / Action / Hour', type: 'number' },
+      { key: 'dedupWindowMinutes', label: 'Deduplication Window (minutes, 0=off)', type: 'number' },
+      { key: 'retentionResolvedDays', label: 'Auto-Purge Resolved/Ignored Docs (days)', type: 'number' },
+      { key: 'retentionOpenDays', label: 'Auto-Purge Open Docs (days, 0=never)', type: 'number' },
+      { key: 'redactKeyPatterns', label: 'Sensitive Key Redaction Regex', type: 'text' },
+      { key: 'webhookUrl', label: 'Alert Webhook URL (Slack / Teams / PagerDuty)', type: 'text' },
+      { key: 'webhookMinSeverity', label: 'Webhook Minimum Severity', type: 'select', options: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] },
+    ];
+
+    Polymer({
+      is: 'bulk-dlq-config-panel',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        user: Object,
+        config: { type: Object, value: () => ({ precedence: 'conf', conflictCount: 0, fields: {} }) },
+        fieldList: { type: Array, value: () => [] },
+        saving: { type: Boolean, value: false },
+      },
+      attached() {
+        this.refresh();
+      },
+      refresh() {
+        this.$.getConfigOp.execute().then((res) => {
+          this._applyConfig(res);
+        }).catch((err) => {
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+      _applyConfig(res) {
+        if (!res) return;
+        this.config = res;
+        const fields = res.fields || {};
+        this.fieldList = FIELD_SPECS.map((spec) => {
+          const f = fields[spec.key] || {};
+          const rawVal = f.documentValue != null ? f.documentValue : f.effectiveValue;
+          const draftValue = spec.isList && Array.isArray(rawVal) ? rawVal.join(', ') : (rawVal == null ? '' : rawVal);
+          return Object.assign({}, spec, f, { draftValue });
+        });
+      },
+      _save() {
+        const updates = {};
+        for (const item of this.fieldList) {
+          if (item.type === 'boolean') {
+            updates[item.key] = Boolean(item.draftValue);
+          } else if (item.type === 'number') {
+            if (item.draftValue !== '' && item.draftValue !== null && item.draftValue !== undefined) {
+              updates[item.key] = Number(item.draftValue);
+            }
+          } else if (item.isList) {
+            updates[item.key] = String(item.draftValue || '')
+              .split(',')
+              .map((s) => s.trim())
+              .filter(Boolean);
+          } else {
+            updates[item.key] = String(item.draftValue == null ? '' : item.draftValue);
+          }
+        }
+        this.saving = true;
+        this.$.saveConfigOp.params = { updatesJson: JSON.stringify(updates) };
+        this.$.saveConfigOp.execute().then((res) => {
+          this.saving = false;
+          this._applyConfig(res);
+          this.fire('notify', { message: this.i18n('bulkdlq.config.saved') });
+        }).catch((err) => {
+          this.saving = false;
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+      _resetAll() {
+        this.saving = true;
+        this.$.resetConfigOp.params = {};
+        this.$.resetConfigOp.execute().then((res) => {
+          this.saving = false;
+          this._applyConfig(res);
+          this.fire('notify', { message: this.i18n('bulkdlq.config.resetDone') });
+        }).catch((err) => {
+          this.saving = false;
+          this.fire('notify', { message: err.message || String(err) });
+        });
+      },
+      _onDraftChange() {},
+      _isConfPrecedence(p) {
+        return p !== 'document';
+      },
+      _isType(t, expected) {
+        return t === expected;
+      },
+      _eq(a, b) {
+        return String(a) === String(b);
+      },
+      _fmtVal(v) {
+        if (v === null || v === undefined || v === '') return '(unset)';
+        if (Array.isArray(v)) return v.join(', ');
+        return String(v);
+      },
+      _conflictText(precedence, item) {
+        if (precedence === 'document') {
+          return `Document value (${this._fmtVal(item.documentValue)}) overrides nuxeo.conf (${this._fmtVal(item.confValue)}).`;
+        }
+        return `Overridden by nuxeo.conf (${this._fmtVal(item.confValue)}) — document value is ${this._fmtVal(item.documentValue)}.`;
+      },
+    });
+  </script>
+</dom-module>

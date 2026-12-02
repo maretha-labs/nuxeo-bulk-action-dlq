@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.configService">
+
+  <require>io.maretha.bulkdlq.types</require>
+
+  <implementation class="io.maretha.bulkdlq.config.BulkActionDlqConfigServiceImpl" />
+
+  <service>
+    <provide interface="io.maretha.bulkdlq.config.BulkActionDlqConfigService" />
+  </service>
+
+  <extension target="org.nuxeo.ecm.core.event.EventServiceComponent" point="listener">
+    <listener name="bulkDlqConfigInvalidationListener" async="false" postCommit="false"
+              class="io.maretha.bulkdlq.config.DlqConfigInvalidationListener" priority="150">
+      <event>documentCreated</event>
+      <event>documentModified</event>
+    </listener>
+  </extension>
+
+</component>

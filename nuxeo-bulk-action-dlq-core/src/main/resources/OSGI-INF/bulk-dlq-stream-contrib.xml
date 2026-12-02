@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.stream">
+
+  <require>org.nuxeo.ecm.core.bulk.config</require>
+  <require>io.maretha.bulkdlq.configService</require>
+  <require>io.maretha.bulkdlq.service</require>
+
+  <extension target="org.nuxeo.runtime.stream.service" point="streamProcessor">
+    <streamProcessor name="bulkDlqProcessor"
+                     class="io.maretha.bulkdlq.stream.BulkDlqStreamProcessor"
+                     defaultCodec="avro"
+                     defaultConcurrency="1"
+                     defaultPartitions="1"
+                     defaultExternal="true">
+      <!-- continueOnFailure="true" guarantees DLQ errors NEVER stall core Bulk Action processing -->
+      <policy name="default" maxRetries="3" delay="1s" maxDelay="30s" continueOnFailure="true" />
+      <computation name="bulkDlq/commandCapture" concurrency="1" />
+      <computation name="bulkDlq/statusCapture" concurrency="1" />
+      <computation name="bulkDlq/doneHandler" concurrency="1" />
+      <computation name="bulkDlq/stallWatchdog" concurrency="1" />
+    </streamProcessor>
+  </extension>
+
+</component>

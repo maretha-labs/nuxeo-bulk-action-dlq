@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<xs:schema targetNamespace="http://maretha.io/nuxeo/schemas/bulk_action_dlq_config"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:nxs="http://maretha.io/nuxeo/schemas/bulk_action_dlq_config">
+
+  <xs:simpleType name="stringList">
+    <xs:list itemType="xs:string" />
+  </xs:simpleType>
+
+  <!-- Capture modes -->
+  <xs:element name="enabled" type="xs:boolean" />
+  <xs:element name="captureAborted" type="xs:boolean" />
+  <xs:element name="captureStalled" type="xs:boolean" />
+  <xs:element name="stallThresholdMinutes" type="xs:integer" />
+  <xs:element name="captureQueryLimitReached" type="xs:boolean" />
+
+  <!-- Storage & logs -->
+  <xs:element name="storageMode" type="xs:string" />
+  <xs:element name="attachJsonReport" type="xs:boolean" />
+  <xs:element name="maxErrorDeltasPerCommand" type="xs:integer" />
+  <xs:element name="maxInlineTextBytes" type="xs:integer" />
+  <xs:element name="maxBlobSizeBytes" type="xs:integer" />
+  <xs:element name="logCollectorEnabled" type="xs:boolean" />
+  <xs:element name="redactKeyPatterns" type="xs:string" />
+
+  <!-- Guardrails & throttling -->
+  <xs:element name="excludedActions" type="nxs:stringList" />
+  <xs:element name="destructiveActions" type="nxs:stringList" />
+  <xs:element name="rateLimitMaxPerActionPerHour" type="xs:integer" />
+  <xs:element name="dedupWindowMinutes" type="xs:integer" />
+
+  <!-- Retention & cleanup -->
+  <xs:element name="kvTtlDays" type="xs:integer" />
+  <xs:element name="retentionResolvedDays" type="xs:integer" />
+  <xs:element name="retentionOpenDays" type="xs:integer" />
+
+  <!-- Alerting -->
+  <xs:element name="webhookUrl" type="xs:string" />
+  <xs:element name="webhookMinSeverity" type="xs:string" />
+
+</xs:schema>

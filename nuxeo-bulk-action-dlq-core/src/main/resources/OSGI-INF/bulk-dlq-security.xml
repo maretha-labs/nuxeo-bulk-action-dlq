@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.security">
+
+  <require>org.nuxeo.ecm.core.security.defaultPermissions</require>
+
+  <extension target="org.nuxeo.ecm.core.security.SecurityService" point="permissions">
+    <permission name="BulkDLQRerun" />
+    <permission name="BulkDLQTriage" />
+    <permission name="Everything">
+      <include>BulkDLQRerun</include>
+      <include>BulkDLQTriage</include>
+    </permission>
+  </extension>
+
+  <extension target="org.nuxeo.ecm.core.security.SecurityService" point="permissionsVisibility">
+    <visibility>
+      <item show="true" order="95">BulkDLQRerun</item>
+      <item show="true" order="96">BulkDLQTriage</item>
+    </visibility>
+  </extension>
+
+</component>

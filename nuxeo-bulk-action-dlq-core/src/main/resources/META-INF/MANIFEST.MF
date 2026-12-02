@@ -5,3 +5,15 @@ Bundle-SymbolicName: io.maretha.bulkdlq.core;singleton:=true
 Bundle-Version: 1.0.0
 Bundle-Vendor: Maretha Solutions
 Bundle-ActivationPolicy: lazy
+Nuxeo-Component: OSGI-INF/bulk-dlq-core-types.xml,
+ OSGI-INF/bulk-dlq-security.xml,
+ OSGI-INF/bulk-dlq-content-template.xml,
+ OSGI-INF/bulk-dlq-adapters.xml,
+ OSGI-INF/bulk-dlq-config-service.xml,
+ OSGI-INF/bulk-dlq-service.xml,
+ OSGI-INF/bulk-dlq-classifiers-contrib.xml,
+ OSGI-INF/bulk-dlq-stream-contrib.xml,
+ OSGI-INF/bulk-dlq-pageproviders.xml,
+ OSGI-INF/bulk-dlq-operations.xml,
+ OSGI-INF/bulk-dlq-listeners.xml,
+ OSGI-INF/bulk-dlq-schedulers.xml

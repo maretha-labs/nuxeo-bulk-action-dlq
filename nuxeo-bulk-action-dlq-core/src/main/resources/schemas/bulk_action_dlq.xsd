@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<xs:schema targetNamespace="http://maretha.io/nuxeo/schemas/bulk_action_dlq"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:nxs="http://maretha.io/nuxeo/schemas/bulk_action_dlq">
+
+  <xs:complexType name="retryHistoryEntry">
+    <xs:sequence>
+      <xs:element name="commandId" type="xs:string" />
+      <xs:element name="triggeredBy" type="xs:string" />
+      <xs:element name="triggeredAt" type="xs:date" />
+      <xs:element name="mode" type="xs:string" />
+      <xs:element name="overriddenQuery" type="xs:string" />
+      <xs:element name="overriddenParamsJson" type="xs:string" />
+      <xs:element name="outcome" type="xs:string" />
+      <xs:element name="errorCount" type="xs:integer" />
+      <xs:element name="completedAt" type="xs:date" />
+      <xs:element name="childDlqId" type="xs:string" />
+      <xs:element name="comment" type="xs:string" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="retryHistoryList">
+    <xs:sequence>
+      <xs:element name="entry" type="nxs:retryHistoryEntry" minOccurs="0" maxOccurs="unbounded" />
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Command identity & replay metadata -->
+  <xs:element name="commandId" type="xs:string" />
+  <xs:element name="action" type="xs:string" />
+  <xs:element name="username" type="xs:string" />
+  <xs:element name="repository" type="xs:string" />
+  <xs:element name="query" type="xs:string" />
+  <xs:element name="queryLimit" type="xs:integer" />
+  <xs:element name="scroller" type="xs:string" />
+  <xs:element name="scrollerType" type="xs:string" />
+  <xs:element name="bucketSize" type="xs:integer" />
+  <xs:element name="batchSize" type="xs:integer" />
+  <xs:element name="batchTransactionTimeout" type="xs:integer" />
+  <xs:element name="sequentialScroll" type="xs:boolean" />
+  <xs:element name="sequentialProcessing" type="xs:boolean" />
+  <xs:element name="exclusive" type="xs:boolean" />
+  <xs:element name="paramsJson" type="xs:string" />
+  <xs:element name="rawCommandAvro" type="xs:string" />
+  <xs:element name="replayable" type="xs:boolean" default="true" />
+  <xs:element name="nonReplayableReason" type="xs:string" />
+
+  <!-- Execution status & metrics -->
+  <xs:element name="state" type="xs:string" />
+  <xs:element name="rawState" type="xs:string" />
+  <xs:element name="hasError" type="xs:boolean" default="false" />
+  <xs:element name="errorCount" type="xs:integer" default="0" />
+  <xs:element name="errorCode" type="xs:integer" default="0" />
+  <xs:element name="errorMessage" type="xs:string" />
+  <xs:element name="total" type="xs:integer" default="0" />
+  <xs:element name="processed" type="xs:integer" default="0" />
+  <xs:element name="skipCount" type="xs:integer" default="0" />
+  <xs:element name="succeededCount" type="xs:integer" default="0" />
+  <xs:element name="errorRatePercent" type="xs:double" default="0" />
+  <xs:element name="queryLimitReached" type="xs:boolean" default="false" />
+  <xs:element name="submitTime" type="xs:date" />
+  <xs:element name="scrollStartTime" type="xs:date" />
+  <xs:element name="scrollEndTime" type="xs:date" />
+  <xs:element name="processingStartTime" type="xs:date" />
+  <xs:element name="processingEndTime" type="xs:date" />
+  <xs:element name="completedTime" type="xs:date" />
+  <xs:element name="queueWaitMillis" type="xs:integer" default="0" />
+  <xs:element name="scrollDurationMillis" type="xs:integer" default="0" />
+  <xs:element name="wallClockProcessingMillis" type="xs:integer" default="0" />
+  <xs:element name="processingDurationMillis" type="xs:integer" default="0" />
+  <xs:element name="totalDurationMillis" type="xs:integer" default="0" />
+  <xs:element name="throughputDocsPerSec" type="xs:double" default="0" />
+  <xs:element name="resultJson" type="xs:string" />
+
+  <!-- Inline text metrics & diagnostic excerpts -->
+  <xs:element name="metricsSummaryText" type="xs:string" />
+  <xs:element name="errorDetailsText" type="xs:string" />
+  <xs:element name="capturedErrorDeltaCount" type="xs:integer" default="0" />
+  <xs:element name="logExcerptText" type="xs:string" />
+  <xs:element name="streamHealthSnapshotJson" type="xs:string" />
+
+  <!-- Triage, diagnosis & next steps -->
+  <xs:element name="triageStatus" type="xs:string" default="NEW" />
+  <xs:element name="severity" type="xs:string" default="MEDIUM" />
+  <xs:element name="failureCategory" type="xs:string" default="UNKNOWN" />
+  <xs:element name="recommendedNextSteps" type="xs:string" />
+  <xs:element name="assignedTo" type="xs:string" />
+  <xs:element name="resolutionNotes" type="xs:string" />
+  <xs:element name="resolvedBy" type="xs:string" />
+  <xs:element name="resolvedAt" type="xs:date" />
+  <xs:element name="nodeId" type="xs:string" />
+  <xs:element name="errorSignature" type="xs:string" />
+  <xs:element name="occurrenceCount" type="xs:integer" default="1" />
+
+  <!-- Linked parent/child retry lineage -->
+  <xs:element name="retryCount" type="xs:integer" default="0" />
+  <xs:element name="attemptNumber" type="xs:integer" default="1" />
+  <xs:element name="parentDlqId" type="xs:string" />
+  <xs:element name="lastRetryCommandId" type="xs:string" />
+  <xs:element name="lastRetryState" type="xs:string" />
+  <xs:element name="retryHistory" type="nxs:retryHistoryList" />
+
+</xs:schema>

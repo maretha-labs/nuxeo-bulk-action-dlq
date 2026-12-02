@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<component name="io.maretha.bulkdlq.listeners">
+
+  <require>io.maretha.bulkdlq.service</require>
+
+  <extension target="org.nuxeo.ecm.core.event.EventServiceComponent" point="listener">
+    <listener name="bulkDlqPurgeListener" async="true" postCommit="true"
+              class="io.maretha.bulkdlq.listeners.DlqPurgeSchedulerListener" priority="200">
+      <event>bulkActionDlqPurgeEvent</event>
+    </listener>
+
+    <listener name="bulkDlqWebhookListener" async="true" postCommit="true"
+              class="io.maretha.bulkdlq.listeners.DlqWebhookNotificationListener" priority="210">
+      <event>bulkActionDlqCreated</event>
+      <event>bulkActionDlqStalled</event>
+    </listener>
+  </extension>
+
+</component>

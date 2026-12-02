@@ -1,0 +1,29 @@
+<!--
+  (C) Copyright 2026 Maretha Solutions
+  Licensed under the Apache License, Version 2.0
+-->
+<dom-module id="bulk-dlq-rerun-button">
+  <template>
+    <style include="nuxeo-styles nuxeo-action-button-styles"></style>
+    <div class="action" on-tap="_open">
+      <paper-icon-button icon="icons:refresh" noink></paper-icon-button>
+      <span class="label" hidden$="[[!showLabel]]">[[i18n('bulkdlq.action.rerun')]]</span>
+      <nuxeo-tooltip>[[i18n('bulkdlq.action.rerun')]]</nuxeo-tooltip>
+    </div>
+    <bulk-dlq-rerun-dialog id="dialog" document="[[document]]" user="[[user]]"></bulk-dlq-rerun-dialog>
+  </template>
+  <script>
+    Polymer({
+      is: 'bulk-dlq-rerun-button',
+      behaviors: [Nuxeo.I18nBehavior],
+      properties: {
+        document: Object,
+        user: Object,
+        showLabel: { type: Boolean, value: false },
+      },
+      _open() {
+        this.$.dialog.open(this.document);
+      },
+    });
+  </script>
+</dom-module>
