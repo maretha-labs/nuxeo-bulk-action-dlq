@@ -1,0 +1,23 @@
+<package type="addon" name="nuxeo-bulk-action-dlq" version="@VERSION@">
+  <title>Nuxeo Bulk Action DLQ</title>
+  <description>
+    <p>Captures failed Nuxeo LTS 2023 Bulk Action Framework jobs as durable BulkActionDLQ documents with metrics,
+      diagnostic log blobs in file:content, automated next steps, safe re-triggering, and Administration screens for
+      both Polymer Nuxeo Web UI and Maretha Angular Web UI.</p>
+  </description>
+  <home-page>https://github.com/maretha-labs/nuxeo-bulk-action-dlq</home-page>
+  <vendor>Maretha.io</vendor>
+  <installer restart="true" />
+  <uninstaller restart="true" />
+  <nuxeo-validation>none</nuxeo-validation>
+  <production-state>testing</production-state>
+  <supported>false</supported>
+  <target-platform>
+    <name>lts</name>
+    <version>[2023.0,2024.0)</version>
+  </target-platform>
+  <!-- Intentionally no hard dependency on nuxeo-web-ui so this installs on Polymer, Angular, or dual-UI servers -->
+  <license>Apache License, Version 2.0</license>
+  <license-url>https://www.apache.org/licenses/LICENSE-2.0</license-url>
+  <visibility>PUBLIC</visibility>
+</package>

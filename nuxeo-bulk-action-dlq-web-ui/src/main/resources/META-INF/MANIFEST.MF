@@ -1,0 +1,8 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Nuxeo Bulk Action DLQ Web UI
+Bundle-SymbolicName: io.maretha.bulkdlq.webui;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: Maretha Solutions
+Bundle-ActivationPolicy: lazy
+Nuxeo-Component: OSGI-INF/bulk-dlq-webresources-contrib.xml

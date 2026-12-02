@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <!-- Nuxeo LTS 2023: manages platform artifact versions -->
+  <parent>
+    <groupId>org.nuxeo</groupId>
+    <artifactId>nuxeo-parent</artifactId>
+    <version>2023.54</version>
+  </parent>
+
+  <groupId>io.maretha.bulkdlq</groupId>
+  <artifactId>nuxeo-bulk-action-dlq-parent</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <name>Nuxeo Bulk Action DLQ</name>
+  <description>Open-source Nuxeo LTS 2023 add-on that captures failed Bulk Action Framework jobs as durable BulkActionDLQ documents with metrics, diagnostic logs in file:content, automated next steps, safe re-triggering, and Administration screens for both Polymer Web UI and Maretha Angular Web UI.</description>
+  <url>https://github.com/maretha-labs/nuxeo-bulk-action-dlq</url>
+
+  <licenses>
+    <license>
+      <name>Apache License, Version 2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+    </license>
+  </licenses>
+
+  <scm>
+    <connection>scm:git:https://github.com/maretha-labs/nuxeo-bulk-action-dlq.git</connection>
+    <developerConnection>scm:git:git@github.com:maretha-labs/nuxeo-bulk-action-dlq.git</developerConnection>
+    <url>https://github.com/maretha-labs/nuxeo-bulk-action-dlq</url>
+  </scm>
+
+  <properties>
+    <nuxeo.skip.enforcer>true</nuxeo.skip.enforcer>
+    <nuxeo.target.version>2023.*</nuxeo.target.version>
+    <maven.compiler.release>17</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+  </properties>
+
+  <modules>
+    <module>nuxeo-bulk-action-dlq-core</module>
+    <module>nuxeo-bulk-action-dlq-web-ui</module>
+    <module>nuxeo-bulk-action-dlq-package</module>
+  </modules>
+
+  <dependencyManagement>
+    <dependencies>
+      <dependency>
+        <groupId>io.maretha.bulkdlq</groupId>
+        <artifactId>nuxeo-bulk-action-dlq-core</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>io.maretha.bulkdlq</groupId>
+        <artifactId>nuxeo-bulk-action-dlq-web-ui</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <repositories>
+    <repository>
+      <id>maven-public</id>
+      <url>https://packages.nuxeo.com/repository/maven-public/</url>
+    </repository>
+  </repositories>
+  <pluginRepositories>
+    <pluginRepository>
+      <id>maven-public</id>
+      <url>https://packages.nuxeo.com/repository/maven-public/</url>
+    </pluginRepository>
+  </pluginRepositories>
+</project>

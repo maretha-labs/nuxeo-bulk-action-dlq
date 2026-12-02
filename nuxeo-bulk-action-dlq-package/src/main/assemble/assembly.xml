@@ -1,0 +1,78 @@
+<project name="nuxeo-bulk-action-dlq-package" default="build" xmlns:nx="urn:nuxeo-build"
+         xmlns:artifact="urn:nuxeo-artifact">
+  <taskdef resource="org/nuxeo/build/antlib.xml" uri="urn:nuxeo-build" />
+  <taskdef resource="org/nuxeo/build/artifact/antlib.xml" uri="urn:nuxeo-artifact" />
+
+  <target name="build">
+    <property name="outdir" value="${maven.project.build.directory}" />
+    <property name="package.dir" value="${outdir}/marketplace" />
+    <artifact:nuxeo-expand includeTestScope="false" groupPrefixes="io.maretha.bulkdlq,org.nuxeo" />
+
+    <delete failonerror="false" dir="${outdir}/nxr" />
+    <delete failonerror="false" dir="${package.dir}" />
+    <copy todir="${package.dir}">
+      <fileset dir="src/main/resources" />
+      <filterset>
+        <filter token="VERSION" value="${maven.project.version}" />
+      </filterset>
+    </copy>
+    <copy file="../LICENSE" tofile="${package.dir}/license.txt" />
+    <copy file="../NOTICE" tofile="${package.dir}/NOTICE.txt" />
+
+    <!-- Server distribution this package installs on -->
+    <copy todir="${outdir}">
+      <artifact:file key="org.nuxeo.ecm.distribution:nuxeo-nxr-server::zip" />
+      <mapper type="merge" to="nuxeo-nxr-server.zip" />
+    </copy>
+
+    <!-- Bundles and libraries required by the add-on -->
+    <copy todir="${outdir}/nxr/bundles" overwrite="true">
+      <artifact:set>
+        <includes>
+          <artifact groupId="io.maretha.bulkdlq" />
+          <artifact groupId="org.nuxeo*" />
+        </includes>
+        <excludes>
+          <artifact groupId="${maven.project.groupId}" artifactId="${maven.project.artifactId}" />
+          <artifact groupId="org.nuxeo.build*" />
+          <artifact groupId="org.nuxeo.lib*" />
+          <artifact groupId="org.nuxeo.packages*" />
+          <artifact scope="test" />
+          <artifact scope="provided" />
+          <artifact type="pom" />
+        </excludes>
+      </artifact:set>
+    </copy>
+    <copy todir="${outdir}/nxr/lib" overwrite="true">
+      <artifact:set>
+        <includes>
+          <artifact groupId="!org.nuxeo*" />
+          <artifact groupId="org.nuxeo.lib*" />
+        </includes>
+        <excludes>
+          <artifact groupId="io.maretha.bulkdlq" />
+          <artifact scope="test" />
+          <artifact scope="provided" />
+          <artifact type="pom" />
+        </excludes>
+      </artifact:set>
+    </copy>
+    <nx:rmdups dir="${outdir}/nxr/lib" />
+    <zip destfile="${outdir}/nxr.zip" basedir="${outdir}/nxr" />
+
+    <!-- Ship only what the server distribution lacks -->
+    <nx:zipdiff file1="${outdir}/nxr.zip" file2="${outdir}/nuxeo-nxr-server.zip" ignoreContent="true"
+                includesfile="${outdir}/includes" excludesfile="${outdir}/excludesfile"
+                patternsetid="package.versus.server" />
+    <unzip src="${outdir}/nxr.zip" dest="${package.dir}/install">
+      <patternset refid="package.versus.server" />
+    </unzip>
+
+    <zip destfile="${outdir}/${maven.project.artifactId}-${maven.project.version}.zip" basedir="${package.dir}" />
+    <artifact:attach file="${outdir}/${maven.project.artifactId}-${maven.project.version}.zip" type="zip" />
+
+    <delete dir="${outdir}/nxr" failonerror="false" />
+    <delete file="${outdir}/nxr.zip" failonerror="false" />
+    <delete file="${outdir}/nuxeo-nxr-server.zip" failonerror="false" />
+  </target>
+</project>

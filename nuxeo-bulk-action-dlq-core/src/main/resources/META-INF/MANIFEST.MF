@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Nuxeo Bulk Action DLQ Core
+Bundle-SymbolicName: io.maretha.bulkdlq.core;singleton:=true
+Bundle-Version: 1.0.0
+Bundle-Vendor: Maretha Solutions
+Bundle-ActivationPolicy: lazy
